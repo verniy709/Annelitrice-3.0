@@ -48,7 +48,7 @@ namespace Annelitrice
             var player = Player;
             if (curSustainer != null)
             {
-                if (!curSustainer.Ended)
+                if (!curSustainer.Ended && player?.Spawned == true)
                 {
                     curSustainer.Maintain();
 
@@ -71,13 +71,29 @@ namespace Annelitrice
                 }
                 else
                 {
-                    curSustainer = null;
-                    effecter = null;
+                    StopSong();
                 }
             }
-
-
         }
+
+        public override void Notify_Unequipped(Pawn pawn)
+        {
+            base.Notify_Unequipped(pawn);
+            StopSong();
+        }
+
+        private void StopSong()
+        {
+            if (curSustainer != null && !curSustainer.Ended)
+            {
+                curSustainer.End();
+            }
+
+            curSustainer = null;
+            effecter?.Cleanup();
+            effecter = null;
+        }
+
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
         {
             foreach (var g in base.CompGetWornGizmosExtra())
@@ -93,12 +109,13 @@ namespace Annelitrice
                 action = delegate ()
                 {
                     var player = Player;
-                    var info = SoundInfo.InMap(new TargetInfo(player.Position, player.Map), MaintenanceType.PerTick);
-                    if (curSustainer != null && !curSustainer.Ended)
+                    if (player?.Spawned != true)
                     {
-                        curSustainer.End();
-                        effecter = null;
+                        return;
                     }
+
+                    StopSong();
+                    var info = SoundInfo.InMap(new TargetInfo(player), MaintenanceType.PerTick);
                     curSustainer = curSoundDef.TrySpawnSustainer(info);
                     if (this.Props.playerThought != null)
                     {
@@ -122,14 +139,7 @@ namespace Annelitrice
                 defaultLabel = "Anneli.StopSong".Translate(),
                 defaultDesc = "Anneli.StopSongDesc".Translate(),
                 icon = ContentFinder<Texture2D>.Get("Anneli_Music/Stop_Song"),
-                action = delegate ()
-                {
-                    if (curSustainer != null && !curSustainer.Ended)
-                    {
-                        curSustainer.End();
-                        effecter = null;
-                    }
-                }
+                action = StopSong
             };
 
             yield return new Command_Action()
