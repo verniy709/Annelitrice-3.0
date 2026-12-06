@@ -54,14 +54,14 @@ namespace Annelitrice.HarmonyPatches
 
 			if (__instance.InnerPawn != null && __instance.InnerPawn.def == AnnelitriceDefOf.Annelitrice && __instance.Spawned && !__instance.InnerPawn.IsShambler && !(__instance is UnnaturalCorpse))
 			{
-				GenPlace.TryPlaceThing(CompEgg.MakeEgg(__instance.InnerPawn), __instance.PositionHeld, __instance.MapHeld, ThingPlaceMode.Near);
+				CompEgg.TryPlaceEgg(__instance.InnerPawn, __instance.PositionHeld, __instance.MapHeld);
 			}
 			if (__instance.InnerPawn != null && __instance.InnerPawn.def == AnnelitriceDefOf.AnnelitriceLarvaAsAnimal && __instance.Spawned)
 			{
 				Pawn containedPawn = GetContainedPawn(__instance.InnerPawn);
 				if (containedPawn != null)
 				{
-					GenPlace.TryPlaceThing(CompEgg.MakeEgg(containedPawn), __instance.PositionHeld, __instance.MapHeld, ThingPlaceMode.Near);
+					CompEgg.TryPlaceEgg(containedPawn, __instance.PositionHeld, __instance.MapHeld);
 				}
 			}
 		}
@@ -70,25 +70,27 @@ namespace Annelitrice.HarmonyPatches
 	public static class Patch_Pawn_Destroy
 	{
 		[HarmonyPrefix]
-		public static void Prefix(Pawn __instance)
+		public static bool Prefix(Pawn __instance)
 		{
 			if (Patch_RecipeWorker_ConsumeIngredient.IsButcheringCorpse)
 			{
-				return;
+				return true;
 			}
 
 			if (__instance.Corpse is null && __instance.def == AnnelitriceDefOf.Annelitrice && __instance.Spawned && !__instance.IsShambler && !__instance.IsAwokenCorpse)
 			{
-				GenPlace.TryPlaceThing(CompEgg.MakeEgg(__instance), __instance.PositionHeld, __instance.MapHeld, ThingPlaceMode.Near);
+				// Destroy would remove this pawn from the egg. A successful conversion takes its place.
+				return !CompEgg.TryPlaceEgg(__instance, __instance.Position, __instance.Map);
 			}
 			if (__instance.Corpse is null && __instance.def == AnnelitriceDefOf.AnnelitriceLarvaAsAnimal && __instance.Spawned)
 			{
 				Pawn containedPawn = Patch_Corpse_Destroy.GetContainedPawn(__instance);
 				if (containedPawn != null)
 				{
-					GenPlace.TryPlaceThing(CompEgg.MakeEgg(containedPawn), __instance.PositionHeld, __instance.MapHeld, ThingPlaceMode.Near);
+					CompEgg.TryPlaceEgg(containedPawn, __instance.PositionHeld, __instance.MapHeld);
 				}
 			}
+			return true;
 		}
 	}
 }

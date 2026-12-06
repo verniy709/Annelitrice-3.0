@@ -53,8 +53,8 @@ namespace Annelitrice
 
 			IntVec3 pos = parent.Position;
 			Map map = parent.Map;
-			DefDatabase<EffecterDef>.GetNamed("Anneli_PupationStart").Spawn(pos, map);
-			ThingWithComps pupa = ThingMaker.MakeThing(ThingDef.Named("Anneli_Pupa")) as ThingWithComps;
+			AnnelitriceDefOf.Anneli_PupationStart.Spawn(pos, map);
+			ThingWithComps pupa = ThingMaker.MakeThing(AnnelitriceDefOf.Anneli_Pupa) as ThingWithComps;
 			CompContainPawn larva = parent.GetComp<CompContainPawn>();
 
 			if (larva.GetDirectlyHeldThings().FirstOrDefault() is Pawn containedPawn)

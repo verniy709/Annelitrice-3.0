@@ -8,7 +8,8 @@ namespace Annelitrice
 	{
 		public override void ConsumeIngredient(Thing ingredient, RecipeDef recipe, Map map)
 		{
-			if (!(ingredient is Corpse))
+			// RimWorld normally consumes ingredients before calling Notify_IterationCompleted.
+			if (!(ingredient is Corpse) && !IsNutrientSolution(ingredient))
 			{
 				base.ConsumeIngredient(ingredient, recipe, map);
 			}
@@ -16,19 +17,18 @@ namespace Annelitrice
 
 		public override void Notify_IterationCompleted(Pawn pawn, List<Thing> ingredients)
 		{
-			Corpse corpse = ingredients.Find(t => t is Corpse) as Corpse;
-			if (corpse != null && corpse.InnerPawn != null)
+			Corpse corpse = ingredients.Find(t => t is Corpse && t.def == AnnelitriceDefOf.AnnelitriceCorpse) as Corpse;
+			Thing solution = ingredients.Find(t => IsNutrientSolution(t) && !t.Destroyed);
+			if (corpse?.InnerPawn == null || corpse.Destroyed || solution == null)
 			{
-				if (corpse.def.defName == "Corpse_Annelitrice")
-				{
-					ResurrectionUtility.TryResurrectWithSideEffects(corpse.InnerPawn);
-				}
-				else
-				{
-					Messages.Message("NotResurrectingPawn_Annelitrice".Translate(), MessageTypeDefOf.NeutralEvent, true);
-					return;
-				}
+				Messages.Message("NotResurrectingPawn_Annelitrice".Translate(), MessageTypeDefOf.NeutralEvent, true);
+				return;
 			}
+
+			if (ResurrectionUtility.TryResurrectWithSideEffects(corpse.InnerPawn))
+				solution.SplitOff(1).Destroy();
 		}
+
+		private static bool IsNutrientSolution(Thing thing) => thing != null && thing.def == AnnelitriceDefOf.Anneli_NutrientSolution;
 	}
 }

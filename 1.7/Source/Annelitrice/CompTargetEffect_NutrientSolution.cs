@@ -16,7 +16,7 @@ namespace Annelitrice
 			{
 				return;
 			}
-			Job job = JobMaker.MakeJob(DefDatabase<JobDef>.GetNamed("Anneli_UseNutrientSolution"), target, parent);
+			Job job = JobMaker.MakeJob(AnnelitriceDefOf.Anneli_UseNutrientSolution, target, parent);
 			job.count = 1;
 			user.jobs.TryTakeOrderedJob(job, new JobTag?(JobTag.Misc), false);
 		}

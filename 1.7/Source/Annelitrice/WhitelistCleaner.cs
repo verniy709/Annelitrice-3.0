@@ -10,7 +10,7 @@ namespace Annelitrice
 	{
 		static WhitelistCleaner()
 		{
-			ThingDef_AlienRace race = DefDatabase<ThingDef_AlienRace>.GetNamed("Annelitrice");
+			ThingDef_AlienRace race = AnnelitriceDefOf.Annelitrice as ThingDef_AlienRace;
 
 			if (race != null && race.alienRace?.raceRestriction != null)
 			{

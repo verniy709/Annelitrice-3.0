@@ -8,7 +8,7 @@ namespace Annelitrice
         public override void EditMaterialPropertyBlock(PawnRenderNode node, Material material, PawnDrawParms parms, ref MaterialPropertyBlock block)
         {
             if (block == null || material == null || parms.Statue || parms.rotDrawMode != RotDrawMode.Rotting ||
-                parms.pawn?.def?.defName != "Annelitrice")
+                parms.pawn?.def != AnnelitriceDefOf.Annelitrice)
             {
                 return;
             }

@@ -88,6 +88,7 @@
   <ingredients>
     <li>
       <filter>
+        <!-- A corpse category keeps the bill's colonist and stranger filters active. -->
         <categories>
           <li>Corpses</li>
         </categories>
@@ -104,24 +105,22 @@
     </li>
   </ingredients>
   <fixedIngredientFilter>
-    <categories>
-      <li>Corpses</li>
-    </categories>
-    <disallowedThingDefs>
-      <li>Corpse_Human</li>
-    </disallowedThingDefs>
-    <disallowedCategories>
-      <li>CorpsesAnimal</li>
-      <li>CorpsesMechanoid</li>
-      <li MayRequire="Ludeon.RimWorld.Anomaly">CorpsesEntity</li>
-      <li MayRequire="Ludeon.RimWorld.Odyssey">CorpsesDrone</li>
-    </disallowedCategories>
+    <thingDefs>
+      <li>Corpse_Annelitrice</li>
+      <li>Anneli_NutrientSolution</li>
+    </thingDefs>
+    <!-- The fixed filter must expose each ownership option for the bill to control it. -->
+    <specialFiltersToAllow>
+      <li>AllowCorpsesColonist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">AllowCorpsesSlave</li>
+      <li>AllowCorpsesStranger</li>
+    </specialFiltersToAllow>
   </fixedIngredientFilter>
   <defaultIngredientFilter>
     <thingDefs>
       <li>Corpse_Annelitrice</li>
+      <li>Anneli_NutrientSolution</li>
     </thingDefs>
-    <!-- only works with the Corpses category for ingredients-->
     <specialFiltersToDisallow>
       <li MayRequire="Ludeon.RimWorld.Ideology">AllowCorpsesSlave</li>
       <li>AllowCorpsesStranger</li>

@@ -33,12 +33,12 @@ namespace Annelitrice
                 }
             }
 
-            if (pawn.def == DefDatabase<ThingDef>.GetNamed("Annelitrice"))
+            if (pawn.def == AnnelitriceDefOf.Annelitrice)
             {
                 return;
             }
 
-            HediffDef foodPoisoningDef = DefDatabase<HediffDef>.GetNamed("FoodPoisoning");
+            HediffDef foodPoisoningDef = HediffDefOf.FoodPoisoning;
             float rolledSeverity = Rand.Range(8f, 24f) / 24f;
             Hediff existingPoisoning = pawn.health.hediffSet.GetFirstHediffOfDef(foodPoisoningDef);
             if (existingPoisoning != null)

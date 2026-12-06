@@ -28,82 +28,83 @@ namespace Annelitrice
         }
         public override void CompTick()
         {
-            if (parent.def.defName == "Anneli_Pupa")
+            if (!parent.Spawned || parent.def != AnnelitriceDefOf.Anneli_Pupa)
+            {
+                return;
+            }
+
+            if (eggTime < SpawnTime)
             {
                 eggTime++;
-                if (eggTime > SpawnTime)
-                {
-                    Hatch_Pupa();
-                }
+                if (eggTime < SpawnTime)
+                    return;
             }
+            else if (!parent.IsHashIntervalTick(250))
+            {
+                return;
+            }
+
+            TryHatch();
         }
 		public void Hatch()
 		{
-			CompContainPawn owner = parent.GetComp<CompContainPawn>();
-
-			if (owner == null)
-			{
-				Log.Message("No contained pawn found.");
-				return;
-			}
-
-			Pawn containedPawn = owner.GetDirectlyHeldThings().FirstOrDefault() as Pawn;
-
-			if (containedPawn == null)
-			{
-				Messages.Message("NoContainedPawn_Annelitrice".Translate(), MessageTypeDefOf.NeutralEvent, true);
-				parent.Destroy();
-				return;
-			}
-
-			if (parent.def.defName == "Anneli_Pupa")
-			{
-				Hatch_Pupa();
-			}
-			else
-			{
-				Hatch_Egg();
-			}
+			TryHatch();
 		}
-		private void Hatch_Pupa()
-        {
-            IntVec3 pos = parent.Position;
-            Map map = parent.Map;
-            CompContainPawn pupa = parent.GetComp<CompContainPawn>();
-            Pawn pawn = pupa.GetDirectlyHeldThings().First() as Pawn;
 
-            if (pawn.Dead)
-            {
-                ResurrectionUtility.TryResurrect(pawn);
-            }
+		internal bool TryHatch()
+		{
+			if (!parent.Spawned)
+				return false;
 
-            if (pawn.Faction != Faction.OfPlayer)
-            {
-                pawn.SetFaction(Faction.OfPlayer);
-            }
+			ThingOwner container = parent.GetComp<CompContainPawn>()?.GetDirectlyHeldThings();
+			if (!(container?.FirstOrDefault() is Pawn pawn))
+			{
+				parent.Destroy();
+				Messages.Message("NoContainedPawn_Annelitrice".Translate(), MessageTypeDefOf.NeutralEvent, true);
+				return false;
+			}
 
-            pupa.GetDirectlyHeldThings().TryDrop(pawn,pos, map, ThingPlaceMode.Near,1,out _);
-			DefDatabase<EffecterDef>.GetNamed("Anneli_PupationFinish").Spawn(pos, map);
-			parent.Destroy();
-        }
+			return parent.def == AnnelitriceDefOf.Anneli_Pupa
+				? TryHatchPupa(container, pawn)
+				: TryHatchEgg(container, pawn);
+		}
 
-		private void Hatch_Egg()
+		private bool TryHatchPupa(ThingOwner container, Pawn pawn)
 		{
 			IntVec3 pos = parent.Position;
 			Map map = parent.Map;
-			CompContainPawn egg = parent.GetComp<CompContainPawn>();
 
-			if (egg.GetDirectlyHeldThings().FirstOrDefault() is Pawn containedPawn)
+			if (pawn.Dead && !ResurrectionUtility.TryResurrect(pawn))
+				return false;
+			if (!container.TryDrop(pawn, pos, map, ThingPlaceMode.Near, 1, out _))
+				return false;
+
+			if (pawn.Faction != Faction.OfPlayer)
+				pawn.SetFaction(Faction.OfPlayer);
+
+			parent.Destroy();
+			AnnelitriceDefOf.Anneli_PupationFinish.Spawn(pos, map);
+			return true;
+		}
+
+		private bool TryHatchEgg(ThingOwner container, Pawn pawn)
+		{
+			IntVec3 pos = parent.Position;
+			Map map = parent.Map;
+			Pawn larva = PawnGenerator.GeneratePawn(AnnelitriceDefOf.Anneli_Larva, Faction.OfPlayer);
+			ThingOwner larvaContainer = larva.GetComp<CompContainPawn>()?.GetDirectlyHeldThings();
+
+			if (larvaContainer == null
+				|| GenSpawn.Spawn(larva, pos, map, WipeMode.VanishOrMoveAside) == null
+				|| !container.TryTransferToContainer(pawn, larvaContainer))
 			{
-				Pawn larva = PawnGenerator.GeneratePawn(AnnelitriceDefOf.Anneli_Larva, Faction.OfPlayer);
-				CompContainPawn larvaContainer = larva.GetComp<CompContainPawn>();
-
-				egg.GetDirectlyHeldThings().TryTransferAllToContainer(larvaContainer.GetDirectlyHeldThings());
-				GenSpawn.Spawn(larva, pos, map, WipeMode.VanishOrMoveAside);
-				DefDatabase<EffecterDef>.GetNamed("Anneli_Hatch").Spawn(pos, map);
+				larva.Destroy();
+				return false;
 			}
 
 			parent.Destroy();
+			AnnelitriceDefOf.Anneli_Hatch.Spawn(pos, map);
+			return true;
 		}
 
 		public override void PostExposeData()
@@ -114,34 +115,58 @@ namespace Annelitrice
         public const int SpawnTime = 30000;
 
 		public static ThingWithComps MakeEgg(Pawn pawn)
-        {
-            ThingWithComps egg;
+		{
+			ThingWithComps egg = CreateEggFor(pawn);
+			TryContainPawn(egg, pawn);
+			return egg;
+		}
 
-            if (pawn.Faction != null && pawn.Faction.IsPlayer)
-            {
-                egg = ThingMaker.MakeThing(ThingDef.Named("Anneli_ColonistEgg")) as ThingWithComps;
-            }
-            else
-            {
-                egg = ThingMaker.MakeThing(ThingDef.Named("Anneli_OutsiderEgg")) as ThingWithComps;
-            }
-
-			egg.TryGetComp<CompContainPawn>().GetDirectlyHeldThings().TryAddOrTransfer(pawn);
-
-			WorldPawns worldPawns = Find.WorldPawns;
-
-			if (worldPawns.Contains(pawn))
+		internal static bool TryPlaceEgg(Pawn pawn, IntVec3 position, Map map)
+		{
+			ThingWithComps egg = CreateEggFor(pawn);
+			if (!GenPlace.TryPlaceThing(egg, position, map, ThingPlaceMode.Near))
 			{
-				worldPawns.RemovePawn(pawn); 
+				egg.Destroy();
+				return false;
 			}
 
-			return egg;
-        }
+			bool wasSpawned = pawn.Spawned;
+			Rot4 rotation = pawn.Rotation;
+			if (wasSpawned)
+				pawn.DeSpawn();
+
+			if (TryContainPawn(egg, pawn))
+				return true;
+
+			egg.Destroy();
+			if (wasSpawned)
+				GenSpawn.Spawn(pawn, position, map, rotation, WipeMode.VanishOrMoveAside);
+			return false;
+		}
+
+		private static ThingWithComps CreateEggFor(Pawn pawn)
+		{
+			ThingDef eggDef = pawn.Faction?.IsPlayer == true
+				? AnnelitriceDefOf.Anneli_ColonistEgg
+				: AnnelitriceDefOf.Anneli_OutsiderEgg;
+			return (ThingWithComps)ThingMaker.MakeThing(eggDef);
+		}
+
+		private static bool TryContainPawn(ThingWithComps egg, Pawn pawn)
+		{
+			if (!egg.GetComp<CompContainPawn>().GetDirectlyHeldThings().TryAddOrTransfer(pawn))
+				return false;
+
+			WorldPawns worldPawns = Find.WorldPawns;
+			if (worldPawns.Contains(pawn))
+				worldPawns.RemovePawn(pawn);
+			return true;
+		}
 		
 		public static ThingWithComps MakeEgg()
         {
-			Faction AnneliWildFaction = Find.FactionManager.FirstFactionOfDef(DefDatabase<FactionDef>.GetNamed("Anneli_Faction_Wild"));
-			ThingWithComps egg = ThingMaker.MakeThing(ThingDef.Named("Anneli_OutsiderEgg")) as ThingWithComps;
+			Faction AnneliWildFaction = Find.FactionManager.FirstFactionOfDef(AnnelitriceDefOf.Anneli_Faction_Wild);
+			ThingWithComps egg = ThingMaker.MakeThing(AnnelitriceDefOf.Anneli_OutsiderEgg) as ThingWithComps;
 			Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(AnnelitriceDefOf.Anneli_Wild, AnneliWildFaction, PawnGenerationContext.PlayerStarter, tile: -1, forceGenerateNewPawn: true, allowDead: false, allowDowned: false, canGeneratePawnRelations: false, mustBeCapableOfViolence: false, colonistRelationChanceFactor: 0f, forceAddFreeWarmLayerIfNeeded: false));
 			pawn.ideo.SetIdeo(Faction.OfPlayer.ideos.PrimaryIdeo);
 			egg.TryGetComp<CompContainPawn>().GetDirectlyHeldThings().TryAdd(pawn);

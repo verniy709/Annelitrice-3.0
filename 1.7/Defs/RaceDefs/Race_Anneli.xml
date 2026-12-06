@@ -4,7 +4,6 @@
 	<LifeStageDef>
 		<defName>AnneliAdult</defName>
 		<label>adult</label>
-		<workerClass MayRequire="Ludeon.RimWorld.Biotech">LifeStageWorker_HumanlikeAdult</workerClass>
 		<adjective>Adult</adjective>
 		<reproductive>false</reproductive>
 		<foodMaxFactor>3.0</foodMaxFactor>
@@ -1626,15 +1625,15 @@
 				</li>
 				<li>
 					<def>HumanlikeChild</def>
-					<minAge>0.01</minAge>
+					<minAge>0</minAge>
 				</li>
 				<li>
 					<def>HumanlikeAdult</def>
-					<minAge>0.02</minAge>
+					<minAge>0</minAge>
 				</li>
 				<li>
 					<def>AnneliAdult</def>
-					<minAge>0.03</minAge>
+					<minAge>0</minAge>
 				</li>
 			</lifeStageAges>
 			<lifeStageWorkSettings MayRequire="Ludeon.RimWorld.Biotech">

@@ -30,10 +30,10 @@ namespace Annelitrice
 				{
 					return x.Thing != null &&
 						(
-							(x.Thing.TryGetComp<CompEgg>() != null && x.Thing.def.defName != "Anneli_Pupa")
+							(x.Thing.TryGetComp<CompEgg>() != null && x.Thing.def != AnnelitriceDefOf.Anneli_Pupa)
 							||
 							(x.Thing is Corpse corpse &&
-							 (corpse.def.defName == "Corpse_Annelitrice"|| corpse.def.defName == "Corpse_AnnelitriceLarvaAsAnimal"))
+							 (corpse.def == AnnelitriceDefOf.AnnelitriceCorpse || corpse.def == AnnelitriceDefOf.LarvaCorpse))
 						);
 				}
 			};

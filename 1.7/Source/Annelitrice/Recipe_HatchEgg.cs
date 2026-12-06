@@ -12,8 +12,8 @@ namespace Annelitrice
 			base.Notify_IterationCompleted(pawn, ingredients);
 
 			Thing egg = ingredients.FirstOrDefault(thing =>
-				thing.def.defName == "Anneli_ColonistEgg" ||
-				thing.def.defName == "Anneli_OutsiderEgg");
+				thing.def == AnnelitriceDefOf.Anneli_ColonistEgg ||
+				thing.def == AnnelitriceDefOf.Anneli_OutsiderEgg);
 
 			if (egg == null)
 			{
@@ -35,7 +35,7 @@ namespace Annelitrice
 			CompContainPawn larvaContainer = larva.GetComp<CompContainPawn>();
 			eggContainer.GetDirectlyHeldThings().TryTransferAllToContainer(larvaContainer.GetDirectlyHeldThings());
 			GenSpawn.Spawn(larva, pos, map, WipeMode.VanishOrMoveAside);
-			DefDatabase<EffecterDef>.GetNamed("Anneli_Hatch").Spawn(pos, map);
+			AnnelitriceDefOf.Anneli_Hatch.Spawn(pos, map);
 		}
 	}
 }

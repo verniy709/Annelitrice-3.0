@@ -51,27 +51,39 @@ namespace Annelitrice
 				mote.Maintain();
 			};
 			yield return toil;
-			yield return Toils_General.Do(
-				delegate ()
-            {
-				SoundDefOf.MechSerumUsed.PlayOneShot(SoundInfo.InMap(new TargetInfo(Target.Position, Target.Map), MaintenanceType.None));
-				if (Target.TryGetComp<CompEgg>() is CompEgg egg)
-				{
-					egg.Hatch();
-				}
-                else
-                {
-					if(Target is Corpse corpse && (corpse.def.defName == "Corpse_Annelitrice" || corpse.def.defName == "Corpse_AnnelitriceLarvaAsAnimal"))
-                    {
-						ResurrectionUtility.TryResurrectWithSideEffects(corpse.InnerPawn);
-						MoteMaker.MakeStaticMote(corpse.Position, corpse.Map, ThingDefOf.Mote_ResurrectFlash, 1f);
-					}
-				}
-				Item.SplitOff(1).Destroy(DestroyMode.Vanish);
-			}
-			);
-			yield break;
+			yield return Toils_General.Do(ApplySolution);
 		}
+
+		private void ApplySolution()
+		{
+			ThingWithComps target = Target;
+			Thing solution = Item;
+			if (target?.Spawned != true || solution == null || solution.Destroyed || pawn.carryTracker.CarriedThing != solution)
+			{
+				EndJobWith(JobCondition.Incompletable);
+				return;
+			}
+
+			IntVec3 position = target.Position;
+			Map map = target.Map;
+			Corpse corpse = target as Corpse;
+			bool succeeded = target.TryGetComp<CompEgg>() is CompEgg egg
+				? egg.TryHatch()
+				: corpse?.InnerPawn != null
+					&& (corpse.def == AnnelitriceDefOf.AnnelitriceCorpse || corpse.def == AnnelitriceDefOf.LarvaCorpse)
+					&& ResurrectionUtility.TryResurrectWithSideEffects(corpse.InnerPawn);
+			if (!succeeded)
+			{
+				EndJobWith(JobCondition.Incompletable);
+				return;
+			}
+
+			solution.SplitOff(1).Destroy(DestroyMode.Vanish);
+			SoundDefOf.MechSerumUsed.PlayOneShot(SoundInfo.InMap(new TargetInfo(position, map), MaintenanceType.None));
+			if (corpse != null)
+				MoteMaker.MakeStaticMote(position, map, ThingDefOf.Mote_ResurrectFlash, 1f);
+		}
+
 		private Mote warmupMote;
 	}
 }

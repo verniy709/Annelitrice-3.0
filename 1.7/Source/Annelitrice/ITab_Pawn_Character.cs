@@ -11,14 +11,14 @@ namespace Annelitrice
 		{
 			get
 			{
-				return SelThing.TryGetComp<CompContainPawn>().GetDirectlyHeldThings().First() as Pawn;
+				return SelThing?.TryGetComp<CompContainPawn>()?.GetDirectlyHeldThings()?.FirstOrDefault() as Pawn;
 			}
 		}
 		public override bool IsVisible
 		{
 			get
 			{
-				return true;
+				return PawnToShowInfoAbout != null;
 			}
 		}
 		public ITab_Pawn_Character()
@@ -29,13 +29,19 @@ namespace Annelitrice
 		protected override void UpdateSize()
 		{
 			base.UpdateSize();
-			this.size = CharacterCardUtility.PawnCardSize(this.PawnToShowInfoAbout) + new Vector2(17f, 17f) * 2f;
+			Pawn pawn = PawnToShowInfoAbout;
+			if (pawn != null)
+				this.size = CharacterCardUtility.PawnCardSize(pawn) + new Vector2(17f, 17f) * 2f;
 		}
 		protected override void FillTab()
 		{
+			Pawn pawn = PawnToShowInfoAbout;
+			if (pawn == null)
+				return;
+
 			this.UpdateSize();
-			Vector2 vector = CharacterCardUtility.PawnCardSize(this.PawnToShowInfoAbout);
-			CharacterCardUtility.DrawCharacterCard(new Rect(17f, 17f, vector.x, vector.y), this.PawnToShowInfoAbout, null, default(Rect), true);
+			Vector2 vector = CharacterCardUtility.PawnCardSize(pawn);
+			CharacterCardUtility.DrawCharacterCard(new Rect(17f, 17f, vector.x, vector.y), pawn, null, default(Rect), true);
 		}
 	}
 }

@@ -1,57 +1,31 @@
-﻿using System.Collections.Generic;
-using System.Reflection;
-using System.Linq;
-using HarmonyLib;
-using RimWorld;
+﻿using HarmonyLib;
 using Verse;
 
 namespace Annelitrice.HarmonyPatches
 {
-	[HarmonyPatch]
-	internal static class Patch_Effecter_FishingForceHide
+	[HarmonyPatch(typeof(SubEffecter_SprayerTriggered), nameof(SubEffecter_SprayerTriggered.SubTrigger))]
+	internal static class Patch_AnnelitriceFishingRodMote
 	{
-		private static readonly FieldInfo fiChildren = AccessTools.Field(typeof(Effecter), "children");
-
-		[HarmonyTargetMethods]
-		static IEnumerable<MethodBase> TargetMethods()
-		{
-			var methods = new List<MethodBase>
-			{
-				AccessTools.Method(typeof(Effecter), nameof(Effecter.Trigger), new[] { typeof(TargetInfo), typeof(TargetInfo) }),
-				AccessTools.Method(typeof(Effecter), nameof(Effecter.Trigger), new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo) }),
-				AccessTools.Method(typeof(Effecter), nameof(Effecter.EffectTick), new[] { typeof(TargetInfo), typeof(TargetInfo) }),
-				AccessTools.Method(typeof(Effecter), nameof(Effecter.EffectTick), new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo) })
-			};
-
-			return methods.Where(m => m != null);
-		}
-
 		[HarmonyPrefix]
-		private static bool Prefix(Effecter __instance, object __0, object __1)
+		private static bool Prefix(SubEffecter_SprayerTriggered __instance, TargetInfo __0)
 		{
-			if (__instance.def == null ||
-				!(__instance.def.defName.Contains("Fishing") ||__instance.def.defName.Contains("Clean")))
-				return true;
-
-			Pawn pawn = ExtractPawn(__0) ?? ExtractPawn(__1);
-			if (pawn?.def == AnnelitriceDefOf.Annelitrice)
-				return true;
-
-			__instance.Cleanup();
-
-			if (fiChildren?.GetValue(__instance) is List<SubEffecter> children)
-			{
-				children.Clear();
-			}
-
-			return false;
+			return !(__0.Thing is Pawn pawn
+				&& pawn.def == AnnelitriceDefOf.Annelitrice
+				&& __instance.parent?.def?.defName == "Fishing"
+				&& __instance.def.moteDef?.defName == "Mote_FishingRod");
 		}
+	}
 
-		private static Pawn ExtractPawn(object target)
+	[HarmonyPatch(typeof(SubEffecter_InteractSymbol), nameof(SubEffecter_InteractSymbol.SubEffectTick))]
+	internal static class Patch_AnnelitriceCleaningMote
+	{
+		[HarmonyPrefix]
+		private static bool Prefix(SubEffecter_InteractSymbol __instance, TargetInfo __0)
 		{
-			if (target is TargetInfo ti) return ti.Thing as Pawn;
-			if (target is LocalTargetInfo lti) return lti.Thing as Pawn;
-			return null;
+			return !(__0.Thing is Pawn pawn
+				&& pawn.def == AnnelitriceDefOf.Annelitrice
+				&& __instance.parent?.def?.defName == "Clean"
+				&& __instance.def.moteDef?.defName == "Mote_Clean");
 		}
 	}
 }
