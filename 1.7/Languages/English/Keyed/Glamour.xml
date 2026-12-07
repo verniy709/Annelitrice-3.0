@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Anneli.Glamour>Annelitrice Glamour</Anneli.Glamour>
+	<Anneli.Glamour.Description>Choose a cosmetic outfit. Equipped apparel still provides its protection and effects.</Anneli.Glamour.Description>
+	<Anneli.Glamour.Title>Annelitrice Glamour — {0}</Anneli.Glamour.Title>
+	<Anneli.Glamour.Copy>Copy</Anneli.Glamour.Copy>
+	<Anneli.Glamour.Paste>Paste</Anneli.Glamour.Paste>
+	<Anneli.Glamour.Export>Export</Anneli.Glamour.Export>
+	<Anneli.Glamour.Import>Import</Anneli.Glamour.Import>
+	<Anneli.Glamour.ClipboardEmpty>Clipboard empty</Anneli.Glamour.ClipboardEmpty>
+	<Anneli.Glamour.ClipboardSource>Copied from {0}</Anneli.Glamour.ClipboardSource>
+	<Anneli.Glamour.ExportTitle>Name the Glamour preset</Anneli.Glamour.ExportTitle>
+	<Anneli.Glamour.ImportTitle>Load a Glamour preset</Anneli.Glamour.ImportTitle>
+	<Anneli.Glamour.Exported>Saved Glamour preset “{0}”.</Anneli.Glamour.Exported>
+	<Anneli.Glamour.NoPresets>No saved Glamour presets. Use Export to save one.</Anneli.Glamour.NoPresets>
+	<Anneli.Glamour.DeletePreset>Delete preset “{0}”</Anneli.Glamour.DeletePreset>
+	<Anneli.Glamour.PresetDeleted>Deleted Glamour preset “{0}”.</Anneli.Glamour.PresetDeleted>
+	<Anneli.Glamour.InvalidPresetName>Enter a valid file name for the preset.</Anneli.Glamour.InvalidPresetName>
+	<Anneli.Glamour.PresetIoError>Could not read or save the preset. {0}</Anneli.Glamour.PresetIoError>
+	<Anneli.Glamour.PresetUnavailable>No looks in this preset are available for this pawn.</Anneli.Glamour.PresetUnavailable>
+	<Anneli.Glamour.PresetApplied>Glamour updated for {0}.</Anneli.Glamour.PresetApplied>
+	<Anneli.Glamour.PresetPartiallyApplied>Glamour updated for {0}. Skipped {1} unavailable or overlapping looks.</Anneli.Glamour.PresetPartiallyApplied>
+	<Anneli.Glamour.Search>Search</Anneli.Glamour.Search>
+	<Anneli.Glamour.NoLooks>No looks match.</Anneli.Glamour.NoLooks>
+	<Anneli.Glamour.NoSlotLooks>No glamour looks for this slot.</Anneli.Glamour.NoSlotLooks>
+	<Anneli.Glamour.GearDisplay.Equipped>Equipped gear only</Anneli.Glamour.GearDisplay.Equipped>
+	<Anneli.Glamour.GearDisplay.Both>Glamour and equipped gear</Anneli.Glamour.GearDisplay.Both>
+	<Anneli.Glamour.GearDisplay.Glamour>Glamour only</Anneli.Glamour.GearDisplay.Glamour>
+	<Anneli.Glamour.GearDisplay.EquippedTip>Clear the selected Glamour looks and show equipped gear.</Anneli.Glamour.GearDisplay.EquippedTip>
+	<Anneli.Glamour.GearDisplayTip>Choose which apparel to show.</Anneli.Glamour.GearDisplayTip>
+	<Anneli.Glamour.Rotate>Rotate</Anneli.Glamour.Rotate>
+	<Anneli.Glamour.ZoomIn>Zoom in</Anneli.Glamour.ZoomIn>
+	<Anneli.Glamour.ZoomOut>Zoom out</Anneli.Glamour.ZoomOut>
+	<Anneli.Glamour.Color>Apparel color</Anneli.Glamour.Color>
+	<Anneli.Glamour.DefaultColor>Default color</Anneli.Glamour.DefaultColor>
+	<Anneli.Glamour.DefaultColorTip>Use the apparel's color preset. Turn this off or edit RGB to apply the custom color.</Anneli.Glamour.DefaultColorTip>
+	<Anneli.Glamour.EmptySlot>Empty</Anneli.Glamour.EmptySlot>
+	<Anneli.Glamour.Hidden>Hidden</Anneli.Glamour.Hidden>
+	<Anneli.Glamour.Equipped>Equipped · {0}</Anneli.Glamour.Equipped>
+	<Anneli.Glamour.LayerArea>{0} · {1}</Anneli.Glamour.LayerArea>
+	<Anneli.Glamour.Area.Top>Top</Anneli.Glamour.Area.Top>
+	<Anneli.Glamour.Area.Legs>Legs</Anneli.Glamour.Area.Legs>
+	<Anneli.Glamour.Area.Feet>Feet</Anneli.Glamour.Area.Feet>
+	<Anneli.Glamour.Area.Eyes>Eyes</Anneli.Glamour.Area.Eyes>
+	<Anneli.Glamour.Area.Neck>Neck</Anneli.Glamour.Area.Neck>
+	<Anneli.Glamour.Area.Waist>Waist</Anneli.Glamour.Area.Waist>
+	<Anneli.Glamour.Layer.OnSkin>Base</Anneli.Glamour.Layer.OnSkin>
+	<Anneli.Glamour.Layer.Middle>Middle</Anneli.Glamour.Layer.Middle>
+	<Anneli.Glamour.Layer.Shell>Outerwear</Anneli.Glamour.Layer.Shell>
+	<Anneli.Glamour.Layer.Overhead>Headwear</Anneli.Glamour.Layer.Overhead>
+	<Anneli.Glamour.Layer.EyeCover>Facewear</Anneli.Glamour.Layer.EyeCover>
+	<Anneli.Glamour.Layer.Anneli_Knee>Kneepads</Anneli.Glamour.Layer.Anneli_Knee>
+	<Anneli.Glamour.Layer.Anneli_Hand>Gloves</Anneli.Glamour.Layer.Anneli_Hand>
+	<Anneli.Glamour.Layer.Anneli_Armor>Armor</Anneli.Glamour.Layer.Anneli_Armor>
+	<Anneli.Glamour.Layer.Anneli_Tactical>Tactical</Anneli.Glamour.Layer.Anneli_Tactical>
+	<Anneli.Glamour.Layer.Anneli_Bag>Backpack</Anneli.Glamour.Layer.Anneli_Bag>
+	<Anneli.Glamour.Layer.Anneli_Misc>Accessories</Anneli.Glamour.Layer.Anneli_Misc>
+	<Anneli.Glamour.Layer.Anneli_Transmog>Transmog gear</Anneli.Glamour.Layer.Anneli_Transmog>
+</LanguageData>

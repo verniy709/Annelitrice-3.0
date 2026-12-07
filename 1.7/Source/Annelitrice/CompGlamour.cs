@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NareisLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Annelitrice
+{
+    public sealed class CompGlamour : ThingComp
+    {
+        private List<string> selectedLooks = new List<string>();
+        private Dictionary<string, Color> lookTints = new Dictionary<string, Color>();
+        private Color pickerColor = Color.white;
+        private bool useDefaultColor = true;
+        private bool hideEquippedApparel;
+        private readonly List<Apparel> lastWorn = new List<Apparel>();
+        private readonly List<Apparel> visualApparel = new List<Apparel>();
+        private readonly List<Apparel> glamourApparel = new List<Apparel>();
+        private bool outfitResolved;
+
+        internal Pawn Pawn => (Pawn)parent;
+        internal IReadOnlyList<string> SelectedLooks => selectedLooks;
+        internal bool HideEquippedApparel => hideEquippedApparel;
+        internal Color PickerColor => pickerColor;
+        internal bool UseDefaultColor => useDefaultColor;
+        internal IReadOnlyList<Apparel> GlamourApparel => glamourApparel;
+
+        internal static bool TryGetPlan(Pawn pawn, out Dictionary<string, MultiTexDef> plan)
+        {
+            plan = null;
+            return ModStaticMethod.AllLevelsLoaded
+                && ThisModData.RacePlansDatabase.TryGetValue(pawn.def.defName, out RenderPlanDef racePlan)
+                && ThisModData.DefAndKeyDatabase.TryGetValue(racePlan.defName, out plan);
+        }
+
+        internal static string ApparelKey(ThingDef apparelDef) => typeof(ThingDef) + "_" + apparelDef.defName;
+
+        internal static ThingDef ApparelFor(MultiTexDef look)
+        {
+            if (look?.originalDefClass != typeof(ThingDef) || look.levels.NullOrEmpty())
+                return null;
+
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(look.originalDef);
+            if (def?.apparel == null || def.IsWeapon || def.apparel.layers.NullOrEmpty())
+                return null;
+
+            string path = look.path?.TrimEnd('/', '\\');
+            bool placeholder = string.Equals(path, "Anneli_Null", StringComparison.OrdinalIgnoreCase);
+            bool usesOriginal = look.renderOriginTex && !def.apparel.wornGraphicPath.NullOrEmpty()
+                && !def.apparel.wornGraphicPath.StartsWith("Anneli_Null", StringComparison.OrdinalIgnoreCase);
+            return !placeholder || usesOriginal ? def : null;
+        }
+
+        internal static bool Conflicts(ThingDef first, ThingDef second, BodyDef body)
+        {
+            return first == second || !ApparelUtility.CanWearTogether(first, second, body);
+        }
+
+        internal Color? TintForLook(string look)
+        {
+            return lookTints.TryGetValue(look, out Color color) ? color : null;
+        }
+
+        internal GlamourPreset CapturePreset()
+        {
+            return new GlamourPreset(Pawn.LabelShortCap,
+                selectedLooks.Select(name => new GlamourPreset.Look(name, TintForLook(name))),
+                hideEquippedApparel, pickerColor, useDefaultColor);
+        }
+
+        internal bool TryApplyPreset(GlamourPreset preset, out int skipped)
+        {
+            skipped = preset.Looks.Count;
+            if (!TryGetPlan(Pawn, out Dictionary<string, MultiTexDef> plan))
+                return false;
+
+            var available = new Dictionary<string, MultiTexDef>(StringComparer.Ordinal);
+            foreach (MultiTexDef look in plan.Values)
+                available[look.defName] = look;
+
+            var apparel = new List<ThingDef>();
+            var names = new List<string>();
+            var tints = new Dictionary<string, Color>();
+            BodyDef body = Pawn.RaceProps.body;
+            foreach (GlamourPreset.Look look in preset.Looks)
+            {
+                if (!available.TryGetValue(look.DefName, out MultiTexDef entry))
+                    continue;
+                ThingDef def = ApparelFor(entry);
+                if (def == null || apparel.Any(existing => Conflicts(existing, def, body)))
+                    continue;
+
+                apparel.Add(def);
+                names.Add(look.DefName);
+                if (look.Tint.HasValue)
+                    tints.Add(look.DefName, look.Tint.Value);
+            }
+
+            skipped -= names.Count;
+            if (names.Count == 0 && skipped != 0)
+                return false;
+
+            selectedLooks = names;
+            lookTints = tints;
+            hideEquippedApparel = preset.HideEquipped;
+            pickerColor = preset.PickerColor;
+            useDefaultColor = preset.UseDefaultColor;
+            InvalidateOutfit();
+            return true;
+        }
+
+        internal void ToggleLook(MultiTexDef look, IEnumerable<string> conflicts)
+        {
+            if (selectedLooks.Remove(look.defName))
+                lookTints.Remove(look.defName);
+            else
+            {
+                // The caller supplies the overlapping looks from the same resolved plan.
+                foreach (string conflict in conflicts)
+                {
+                    selectedLooks.Remove(conflict);
+                    lookTints.Remove(conflict);
+                }
+                selectedLooks.Add(look.defName);
+                if (!useDefaultColor)
+                    lookTints[look.defName] = pickerColor;
+            }
+            InvalidateOutfit();
+        }
+
+        internal void SetPickerColor(Color color, bool defaultColor, string look, ThingDef apparel)
+        {
+            pickerColor = color;
+            useDefaultColor = defaultColor;
+            Color? tint = defaultColor ? null : color;
+            if (look == null || TintForLook(look) == tint)
+                return;
+
+            if (tint.HasValue)
+                lookTints[look] = tint.Value;
+            else
+                lookTints.Remove(look);
+
+            Apparel proxy = glamourApparel.Find(item => item.def == apparel);
+            if (proxy != null)
+                GlamourRendering.SetVisualTint(proxy, tint);
+            InvalidateGraphics();
+        }
+
+        internal void SetHideEquipped(bool hideEquipped)
+        {
+            hideEquippedApparel = hideEquipped;
+            InvalidateOutfit();
+        }
+
+        internal void UseEquippedGear()
+        {
+            selectedLooks.Clear();
+            lookTints.Clear();
+            hideEquippedApparel = false;
+            InvalidateOutfit();
+        }
+
+        private void InvalidateOutfit()
+        {
+            outfitResolved = false;
+            InvalidateGraphics();
+        }
+
+        private void InvalidateGraphics() => Pawn.Drawer.renderer.SetAllGraphicsDirty();
+
+        internal List<Apparel> VisualApparelFor(List<Apparel> worn)
+        {
+            if ((!hideEquippedApparel && selectedLooks.Count == 0) || !ModStaticMethod.AllLevelsLoaded)
+                return worn;
+
+            if (!outfitResolved || !SameApparel(worn))
+                ResolveOutfit(worn);
+
+            return hideEquippedApparel || glamourApparel.Count > 0 ? visualApparel : worn;
+        }
+
+        private bool SameApparel(List<Apparel> worn)
+        {
+            if (lastWorn.Count != worn.Count)
+                return false;
+
+            for (int i = 0; i < worn.Count; i++)
+                if (!ReferenceEquals(worn[i], lastWorn[i]))
+                    return false;
+
+            return true;
+        }
+
+        private void ResolveOutfit(List<Apparel> worn)
+        {
+            outfitResolved = true;
+            lastWorn.Clear();
+            lastWorn.AddRange(worn);
+            glamourApparel.Clear();
+            visualApparel.Clear();
+            if (!TryGetPlan(Pawn, out Dictionary<string, MultiTexDef> plan))
+                return;
+
+            var chosen = new HashSet<string>(selectedLooks);
+            var body = Pawn.RaceProps.body;
+            foreach (MultiTexDef look in plan.Values)
+            {
+                if (!chosen.Contains(look.defName))
+                    continue;
+
+                ThingDef def = ApparelFor(look);
+                if (def == null || glamourApparel.Any(item => Conflicts(item.def, def, body)))
+                    continue;
+
+                try
+                {
+                    glamourApparel.Add(GlamourRendering.MakeVisualApparel(Pawn, def, TintForLook(look.defName)));
+                }
+                catch (Exception exception)
+                {
+                    Log.ErrorOnce($"[Annelitrice] Could not create Glamour apparel {def.defName}: {exception}",
+                        GenText.StableStringHash("Anneli.Glamour." + def.defName));
+                }
+            }
+
+            if (!hideEquippedApparel)
+                visualApparel.AddRange(worn.Where(real => glamourApparel.All(look => !Conflicts(look.def, real.def, body))));
+            visualApparel.AddRange(glamourApparel);
+            // Keep the tracker draw order for equipped items that share a layer.
+            var ordered = visualApparel.OrderBy(item => item.def.apparel.LastLayer.drawOrder).ToList();
+            visualApparel.Clear();
+            visualApparel.AddRange(ordered);
+        }
+
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Collections.Look(ref selectedLooks, "annelitriceGlamourLooks", LookMode.Value);
+            Scribe_Collections.Look(ref lookTints, "annelitriceGlamourLookTints", LookMode.Value, LookMode.Value);
+            Scribe_Values.Look(ref pickerColor, "annelitriceGlamourPickerColor", Color.white);
+            Scribe_Values.Look(ref useDefaultColor, "annelitriceGlamourUseDefaultColor", true);
+            Scribe_Values.Look(ref hideEquippedApparel, "annelitriceGlamourHideEquipped");
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                selectedLooks ??= new List<string>();
+                lookTints ??= new Dictionary<string, Color>();
+                outfitResolved = false;
+            }
+        }
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            if (!GlamourRendering.Installed || !Pawn.IsColonistPlayerControlled
+                || Find.Selector.NumSelected != 1 || !TryGetPlan(Pawn, out _))
+                yield break;
+
+            yield return new Command_Action
+            {
+                defaultLabel = "Anneli.Glamour".Translate(),
+                defaultDesc = "Anneli.Glamour.Description".Translate(),
+                hotKey = AnnelitriceDefOf.Anneli_Glamour,
+                icon = ContentFinder<Texture2D>.Get("Anneli_Building/OutfitStand_SwapApparelGizmoIcon"),
+                action = () =>
+                {
+                    if (Find.WindowStack.WindowOfType<GlamourWindow>() is GlamourWindow open)
+                    {
+                        open.ShowPawn(this);
+                        return;
+                    }
+                    Find.WindowStack.Add(new GlamourWindow(this));
+                }
+            };
+        }
+    }
+}

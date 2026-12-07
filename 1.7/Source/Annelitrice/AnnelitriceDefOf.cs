@@ -12,6 +12,11 @@ namespace Annelitrice
         public static ThingDef Anneli_OutsiderEgg;
         public static ThingDef Anneli_Pupa;
         public static ThingDef Anneli_NutrientSolution;
+        public static ApparelLayerDef Anneli_Misc;
+        public static BodyPartGroupDef Feet;
+        public static BodyPartGroupDef Neck;
+        public static BodyPartGroupDef Waist;
+        public static KeyBindingDef Anneli_Glamour;
 
         public static HediffDef Anneli_Regeneration;
         public static FactionDef Anneli_Faction_Wild;

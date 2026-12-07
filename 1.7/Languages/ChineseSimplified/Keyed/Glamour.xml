@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<Anneli.Glamour>安妮莉特丝幻化</Anneli.Glamour>
+	<Anneli.Glamour.Description>选择服装外观。已装备服装的防护和效果照常生效。</Anneli.Glamour.Description>
+	<Anneli.Glamour.Title>安妮莉特丝幻化 — {0}</Anneli.Glamour.Title>
+	<Anneli.Glamour.Copy>复制</Anneli.Glamour.Copy>
+	<Anneli.Glamour.Paste>粘贴</Anneli.Glamour.Paste>
+	<Anneli.Glamour.Export>导出</Anneli.Glamour.Export>
+	<Anneli.Glamour.Import>导入</Anneli.Glamour.Import>
+	<Anneli.Glamour.ClipboardEmpty>未复制幻化</Anneli.Glamour.ClipboardEmpty>
+	<Anneli.Glamour.ClipboardSource>已复制 {0} 的幻化</Anneli.Glamour.ClipboardSource>
+	<Anneli.Glamour.ExportTitle>为幻化预设命名</Anneli.Glamour.ExportTitle>
+	<Anneli.Glamour.ImportTitle>载入幻化预设</Anneli.Glamour.ImportTitle>
+	<Anneli.Glamour.Exported>已保存幻化预设「{0}」。</Anneli.Glamour.Exported>
+	<Anneli.Glamour.NoPresets>没有已保存的幻化预设。可以使用导出保存预设。</Anneli.Glamour.NoPresets>
+	<Anneli.Glamour.DeletePreset>删除预设「{0}」</Anneli.Glamour.DeletePreset>
+	<Anneli.Glamour.PresetDeleted>已删除幻化预设「{0}」。</Anneli.Glamour.PresetDeleted>
+	<Anneli.Glamour.InvalidPresetName>请输入有效的预设文件名。</Anneli.Glamour.InvalidPresetName>
+	<Anneli.Glamour.PresetIoError>无法读取或保存预设。{0}</Anneli.Glamour.PresetIoError>
+	<Anneli.Glamour.PresetUnavailable>此预设中没有该角色可用的外观。</Anneli.Glamour.PresetUnavailable>
+	<Anneli.Glamour.PresetApplied>已更新 {0} 的幻化。</Anneli.Glamour.PresetApplied>
+	<Anneli.Glamour.PresetPartiallyApplied>已更新 {0} 的幻化，跳过了 {1} 个不可用或冲突的外观。</Anneli.Glamour.PresetPartiallyApplied>
+	<Anneli.Glamour.Search>搜索</Anneli.Glamour.Search>
+	<Anneli.Glamour.NoLooks>没有符合条件的外观。</Anneli.Glamour.NoLooks>
+	<Anneli.Glamour.NoSlotLooks>此栏位没有可选外观。</Anneli.Glamour.NoSlotLooks>
+	<Anneli.Glamour.GearDisplay.Equipped>仅显示已装备服装</Anneli.Glamour.GearDisplay.Equipped>
+	<Anneli.Glamour.GearDisplay.Both>显示幻化和已装备服装</Anneli.Glamour.GearDisplay.Both>
+	<Anneli.Glamour.GearDisplay.Glamour>仅显示幻化</Anneli.Glamour.GearDisplay.Glamour>
+	<Anneli.Glamour.GearDisplay.EquippedTip>清除所选幻化外观，并显示已装备服装。</Anneli.Glamour.GearDisplay.EquippedTip>
+	<Anneli.Glamour.GearDisplayTip>选择要显示的服装外观。</Anneli.Glamour.GearDisplayTip>
+	<Anneli.Glamour.Rotate>旋转</Anneli.Glamour.Rotate>
+	<Anneli.Glamour.ZoomIn>放大</Anneli.Glamour.ZoomIn>
+	<Anneli.Glamour.ZoomOut>缩小</Anneli.Glamour.ZoomOut>
+	<Anneli.Glamour.Color>服装颜色</Anneli.Glamour.Color>
+	<Anneli.Glamour.DefaultColor>默认颜色</Anneli.Glamour.DefaultColor>
+	<Anneli.Glamour.DefaultColorTip>使用服装的预设颜色。取消勾选或调整 RGB 即可应用自定义颜色。</Anneli.Glamour.DefaultColorTip>
+	<Anneli.Glamour.EmptySlot>空</Anneli.Glamour.EmptySlot>
+	<Anneli.Glamour.Hidden>已隐藏</Anneli.Glamour.Hidden>
+	<Anneli.Glamour.Equipped>已装备 · {0}</Anneli.Glamour.Equipped>
+	<Anneli.Glamour.LayerArea>{0} · {1}</Anneli.Glamour.LayerArea>
+	<Anneli.Glamour.Area.Top>上身</Anneli.Glamour.Area.Top>
+	<Anneli.Glamour.Area.Legs>腿部</Anneli.Glamour.Area.Legs>
+	<Anneli.Glamour.Area.Feet>脚部</Anneli.Glamour.Area.Feet>
+	<Anneli.Glamour.Area.Eyes>眼部</Anneli.Glamour.Area.Eyes>
+	<Anneli.Glamour.Area.Neck>颈部</Anneli.Glamour.Area.Neck>
+	<Anneli.Glamour.Area.Waist>腰部</Anneli.Glamour.Area.Waist>
+	<Anneli.Glamour.Layer.OnSkin>贴身层</Anneli.Glamour.Layer.OnSkin>
+	<Anneli.Glamour.Layer.Middle>中间层</Anneli.Glamour.Layer.Middle>
+	<Anneli.Glamour.Layer.Shell>外层</Anneli.Glamour.Layer.Shell>
+	<Anneli.Glamour.Layer.Overhead>头饰</Anneli.Glamour.Layer.Overhead>
+	<Anneli.Glamour.Layer.EyeCover>面饰</Anneli.Glamour.Layer.EyeCover>
+	<Anneli.Glamour.Layer.Anneli_Knee>护膝</Anneli.Glamour.Layer.Anneli_Knee>
+	<Anneli.Glamour.Layer.Anneli_Hand>手套</Anneli.Glamour.Layer.Anneli_Hand>
+	<Anneli.Glamour.Layer.Anneli_Armor>护甲</Anneli.Glamour.Layer.Anneli_Armor>
+	<Anneli.Glamour.Layer.Anneli_Tactical>战术装备</Anneli.Glamour.Layer.Anneli_Tactical>
+	<Anneli.Glamour.Layer.Anneli_Bag>背包</Anneli.Glamour.Layer.Anneli_Bag>
+	<Anneli.Glamour.Layer.Anneli_Misc>配饰</Anneli.Glamour.Layer.Anneli_Misc>
+	<Anneli.Glamour.Layer.Anneli_Transmog>幻化装备</Anneli.Glamour.Layer.Anneli_Transmog>
+</LanguageData>

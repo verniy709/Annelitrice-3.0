@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<KeyBindingDef>
+		<defName>Anneli_Glamour</defName>
+		<label>open annelitrice glamour panel</label>
+		<category>SelectionSpecial</category>
+		<defaultKeyCodeA>Backslash</defaultKeyCodeA>
+	</KeyBindingDef>
+</Defs>
