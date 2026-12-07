@@ -26,6 +26,10 @@ namespace Annelitrice
 
         internal string FullLabel => Code == null ? Label : Code + " " + Label;
 
+        internal string TileLabel => Code != null && Coverage != Area.General
+            ? Code + " " + ("Anneli.Glamour.Area." + Coverage).Translate()
+            : FullLabel;
+
         internal string Label
         {
             get

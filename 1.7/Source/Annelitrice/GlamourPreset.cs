@@ -12,7 +12,7 @@ namespace Annelitrice
 {
     internal sealed class GlamourPreset
     {
-        internal readonly record struct Look(string DefName, Color? Tint);
+        internal readonly record struct Look(string DefName, Color? Tint, int? VariantSeed);
 
         internal string Source { get; }
         internal IReadOnlyList<Look> Looks { get; }
@@ -62,7 +62,8 @@ namespace Annelitrice
                 new XAttribute("rgb", FormatColor(preset.PickerColor)),
                 new XElement("Looks", preset.Looks.Select(look => new XElement("Look",
                     new XAttribute("def", look.DefName),
-                    look.Tint.HasValue ? new XAttribute("rgb", FormatColor(look.Tint.Value)) : null)))));
+                    look.Tint.HasValue ? new XAttribute("rgb", FormatColor(look.Tint.Value)) : null,
+                    look.VariantSeed.HasValue ? new XAttribute("variantSeed", look.VariantSeed.Value) : null)))));
 
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, name + ".xml");
@@ -107,7 +108,15 @@ namespace Annelitrice
                 if (element.Name != "Look" || string.IsNullOrWhiteSpace(name) || !names.Add(name))
                     throw new InvalidDataException("Invalid look entry in Glamour preset.");
                 string rgb = (string)element.Attribute("rgb");
-                entries.Add(new GlamourPreset.Look(name, rgb == null ? null : ParseColor(rgb)));
+                string seed = (string)element.Attribute("variantSeed");
+                int? variantSeed = null;
+                if (seed != null)
+                {
+                    if (!int.TryParse(seed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+                        throw new InvalidDataException("Invalid variant seed in Glamour preset.");
+                    variantSeed = parsed;
+                }
+                entries.Add(new GlamourPreset.Look(name, rgb == null ? null : ParseColor(rgb), variantSeed));
             }
 
             return new GlamourPreset((string)root.Attribute("source") ?? Path.GetFileNameWithoutExtension(path),

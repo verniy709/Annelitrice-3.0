@@ -12,6 +12,7 @@ namespace Annelitrice
     {
         private List<string> selectedLooks = new List<string>();
         private Dictionary<string, Color> lookTints = new Dictionary<string, Color>();
+        private Dictionary<string, int> lookVariantSeeds = new Dictionary<string, int>();
         private Color pickerColor = Color.white;
         private bool useDefaultColor = true;
         private bool hideEquippedApparel;
@@ -66,8 +67,32 @@ namespace Annelitrice
         internal GlamourPreset CapturePreset()
         {
             return new GlamourPreset(Pawn.LabelShortCap,
-                selectedLooks.Select(name => new GlamourPreset.Look(name, TintForLook(name))),
+                selectedLooks.Select(name => new GlamourPreset.Look(name, TintForLook(name), VariantSeedForLook(name))),
                 hideEquippedApparel, pickerColor, useDefaultColor);
+        }
+
+        internal int VariantSeedForLook(string name)
+        {
+            return lookVariantSeeds.TryGetValue(name, out int seed) ? seed : GlamourRendering.DefaultVariantSeed(Pawn, name);
+        }
+
+        internal bool TryRerollVariant(MultiTexDef look)
+        {
+            if (!selectedLooks.Contains(look.defName) || !GlamourRendering.HasTextureVariants(look))
+                return false;
+
+            string[] current = GlamourRendering.ResolveVariantKeys(look, VariantSeedForLook(look.defName));
+            for (int attempt = 0; attempt < 32; attempt++)
+            {
+                int seed = Rand.Int;
+                if (current.SequenceEqual(GlamourRendering.ResolveVariantKeys(look, seed)))
+                    continue;
+
+                lookVariantSeeds[look.defName] = seed;
+                InvalidateGraphics();
+                return true;
+            }
+            return false;
         }
 
         internal bool TryApplyPreset(GlamourPreset preset, out int skipped)
@@ -83,6 +108,7 @@ namespace Annelitrice
             var apparel = new List<ThingDef>();
             var names = new List<string>();
             var tints = new Dictionary<string, Color>();
+            var seeds = new Dictionary<string, int>();
             BodyDef body = Pawn.RaceProps.body;
             foreach (GlamourPreset.Look look in preset.Looks)
             {
@@ -96,6 +122,8 @@ namespace Annelitrice
                 names.Add(look.DefName);
                 if (look.Tint.HasValue)
                     tints.Add(look.DefName, look.Tint.Value);
+                if (look.VariantSeed.HasValue || GlamourRendering.HasTextureVariants(entry))
+                    seeds.Add(look.DefName, look.VariantSeed ?? Rand.Int);
             }
 
             skipped -= names.Count;
@@ -104,6 +132,7 @@ namespace Annelitrice
 
             selectedLooks = names;
             lookTints = tints;
+            lookVariantSeeds = seeds;
             hideEquippedApparel = preset.HideEquipped;
             pickerColor = preset.PickerColor;
             useDefaultColor = preset.UseDefaultColor;
@@ -114,7 +143,10 @@ namespace Annelitrice
         internal void ToggleLook(MultiTexDef look, IEnumerable<string> conflicts)
         {
             if (selectedLooks.Remove(look.defName))
+            {
                 lookTints.Remove(look.defName);
+                lookVariantSeeds.Remove(look.defName);
+            }
             else
             {
                 // The caller supplies the overlapping looks from the same resolved plan.
@@ -122,10 +154,13 @@ namespace Annelitrice
                 {
                     selectedLooks.Remove(conflict);
                     lookTints.Remove(conflict);
+                    lookVariantSeeds.Remove(conflict);
                 }
                 selectedLooks.Add(look.defName);
                 if (!useDefaultColor)
                     lookTints[look.defName] = pickerColor;
+                if (GlamourRendering.HasTextureVariants(look))
+                    lookVariantSeeds[look.defName] = Rand.Int;
             }
             InvalidateOutfit();
         }
@@ -159,6 +194,7 @@ namespace Annelitrice
         {
             selectedLooks.Clear();
             lookTints.Clear();
+            lookVariantSeeds.Clear();
             hideEquippedApparel = false;
             InvalidateOutfit();
         }
@@ -240,6 +276,7 @@ namespace Annelitrice
             base.PostExposeData();
             Scribe_Collections.Look(ref selectedLooks, "annelitriceGlamourLooks", LookMode.Value);
             Scribe_Collections.Look(ref lookTints, "annelitriceGlamourLookTints", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref lookVariantSeeds, "annelitriceGlamourVariantSeeds", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref pickerColor, "annelitriceGlamourPickerColor", Color.white);
             Scribe_Values.Look(ref useDefaultColor, "annelitriceGlamourUseDefaultColor", true);
             Scribe_Values.Look(ref hideEquippedApparel, "annelitriceGlamourHideEquipped");
@@ -247,6 +284,7 @@ namespace Annelitrice
             {
                 selectedLooks ??= new List<string>();
                 lookTints ??= new Dictionary<string, Color>();
+                lookVariantSeeds ??= new Dictionary<string, int>();
                 outfitResolved = false;
             }
         }

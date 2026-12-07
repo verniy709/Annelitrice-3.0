@@ -32,6 +32,9 @@
 	<Anneli.Glamour.ZoomIn>放大</Anneli.Glamour.ZoomIn>
 	<Anneli.Glamour.ZoomOut>缩小</Anneli.Glamour.ZoomOut>
 	<Anneli.Glamour.Color>服装颜色</Anneli.Glamour.Color>
+	<Anneli.Glamour.RerollVariant>随机换款</Anneli.Glamour.RerollVariant>
+	<Anneli.Glamour.RerollVariantTip>为所选外观随机换用另一种贴图款式。</Anneli.Glamour.RerollVariantTip>
+	<Anneli.Glamour.RerollVariantFailed>未能为此外观换用另一种贴图款式。</Anneli.Glamour.RerollVariantFailed>
 	<Anneli.Glamour.DefaultColor>默认颜色</Anneli.Glamour.DefaultColor>
 	<Anneli.Glamour.DefaultColorTip>使用服装的预设颜色。取消勾选或调整 RGB 即可应用自定义颜色。</Anneli.Glamour.DefaultColorTip>
 	<Anneli.Glamour.EmptySlot>空</Anneli.Glamour.EmptySlot>

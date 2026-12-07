@@ -65,7 +65,7 @@ namespace Annelitrice
 
         internal static Apparel MakeVisualApparel(Pawn pawn, ThingDef def, Color? tint)
         {
-            Rand.PushState(VisualSeed(pawn, def.defName));
+            Rand.PushState(DefaultVariantSeed(pawn, def.defName));
             try
             {
                 var apparel = (Apparel)ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
@@ -90,9 +90,45 @@ namespace Annelitrice
                 __result = state.Tint.Value;
         }
 
-        private static int VisualSeed(Pawn pawn, string defName)
+        internal static int DefaultVariantSeed(Pawn pawn, string defName)
         {
             return Gen.HashCombineInt(pawn.thingIDNumber, GenText.StableStringHash(defName));
+        }
+
+        internal static bool HasTextureVariants(MultiTexDef def)
+        {
+            foreach (TextureLevels level in def.levels)
+            {
+                if (level.prefix.NullOrEmpty())
+                    continue;
+
+                string first = null;
+                foreach (string prefix in level.prefix)
+                {
+                    if ((level.preFixWeights.TryGetValue(prefix, out int prefixWeight) && prefixWeight <= 0)
+                        || !level.preFixToTexName.TryGetValue(prefix, out string[] keys))
+                        continue;
+
+                    level.texWeights.TryGetValue(prefix, out Dictionary<string, int> weights);
+                    foreach (string key in keys)
+                    {
+                        if (weights != null && weights.TryGetValue(key, out int weight) && weight <= 0)
+                            continue;
+                        if (first != null && first != key)
+                            return true;
+                        first = key;
+                    }
+                }
+            }
+            return false;
+        }
+
+        internal static string[] ResolveVariantKeys(MultiTexDef def, int seed)
+        {
+            var actionLevels = new List<TextureLevels>();
+            var managers = new List<NareisLib.ActionManager>();
+            MultiTexEpoch epoch = ResolveWithSeed(def, seed, out _, actionLevels, managers, null);
+            return epoch.batches.Select(batch => batch.keyName).ToArray();
         }
 
         private static List<Apparel> VisualApparel(Pawn_ApparelTracker tracker)
@@ -128,7 +164,7 @@ namespace Annelitrice
             if (!TryGetGlamour(__instance, out CompGlamour glamour))
                 return;
 
-            // Keep equipped variants available when an outfit is cleared. Glamour variants use a stable seed.
+            // Keep equipped variants available when an outfit is cleared. Glamour resolves from its own seed.
             __state = __instance.storedDataApparel;
             var renderEpochs = new Dictionary<string, MultiTexEpoch>(__state);
             foreach (Apparel look in glamour.GlamourApparel)
@@ -174,7 +210,15 @@ namespace Annelitrice
             if (!VisualStates.TryGetValue(apparel, out VisualApparelState state))
                 return MultiRenderComp.ResolveMultiTexDef(def, out data, actionLevels, actionManagers, apparel);
 
-            Rand.PushState(VisualSeed(state.Wearer, def.defName));
+            int seed = state.Wearer.GetComp<CompGlamour>()?.VariantSeedForLook(def.defName)
+                ?? DefaultVariantSeed(state.Wearer, def.defName);
+            return ResolveWithSeed(def, seed, out data, actionLevels, actionManagers, apparel);
+        }
+
+        private static MultiTexEpoch ResolveWithSeed(MultiTexDef def, int seed, out Dictionary<string, TextureLevels> data,
+            List<TextureLevels> actionLevels, List<NareisLib.ActionManager> actionManagers, Apparel apparel)
+        {
+            Rand.PushState(seed);
             try
             {
                 return MultiRenderComp.ResolveMultiTexDef(def, out data, actionLevels, actionManagers, apparel);

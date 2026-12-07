@@ -50,12 +50,14 @@ namespace Annelitrice
             internal readonly MultiTexDef Plan;
             internal readonly ThingDef Apparel;
             internal readonly GlamourSlot[] Slots;
+            internal readonly bool HasVariants;
 
             internal Look(MultiTexDef plan, ThingDef apparel)
             {
                 Plan = plan;
                 Apparel = apparel;
                 Slots = GlamourSlot.For(apparel).Distinct().ToArray();
+                HasVariants = GlamourRendering.HasTextureVariants(plan);
             }
         }
 
@@ -456,15 +458,23 @@ namespace Annelitrice
 
             Text.Font = GameFont.Tiny;
             float lineHeight = Text.LineHeight;
-            float titleOffset = compact ? 24f : 39f;
-            float titleWidth = Mathf.Max(0f, rect.width - titleOffset - 4f);
-            string title = compact ? slot.Key.Code ?? slot.Key.Label : slot.Key.FullLabel;
-            float titleY = compact ? rect.y + 4f : Mathf.Max(rect.y + 3f, rect.center.y - 2f * lineHeight);
+            float titleOffset = compact ? 24f : 5f;
+            float titleWidth = Mathf.Max(0f, rect.width - titleOffset - 5f);
+            string title = slot.Key.TileLabel;
+            float titleY = rect.y + 4f;
             if (titleWidth > 0f)
+            {
+                if (slot.Key.Code != null && Text.CalcSize(title).x > titleWidth && compact)
+                    title = slot.Key.Code;
+                TextAnchor anchor = Text.Anchor;
+                if (!compact)
+                    Text.Anchor = TextAnchor.UpperCenter;
                 Widgets.Label(new Rect(rect.x + titleOffset, titleY, titleWidth, lineHeight), title.Truncate(titleWidth));
+                Text.Anchor = anchor;
+            }
             string label = selected?.Apparel.LabelCap.ToString() ?? (worn == null ? "Anneli.Glamour.EmptySlot".Translate().ToString()
                 : glamour.HideEquippedApparel ? "Anneli.Glamour.Hidden".Translate().ToString() : WornApparelName(worn));
-            float labelOffset = compact ? 4f : titleOffset;
+            float labelOffset = compact ? 4f : 39f;
             float labelWidth = Mathf.Max(0f, rect.width - labelOffset - 4f);
             float labelY = Mathf.Max(titleY + lineHeight + 1f, compact ? icon.yMax + 2f : titleY);
             float labelHeight = Mathf.Min(3f * lineHeight + 1f, rect.yMax - labelY - 3f);
@@ -522,7 +532,7 @@ namespace Annelitrice
             float searchInset = searchWidth == 0f ? 0f : Mathf.Min(14f, inner.width * 0.06f);
             float titleWidth = inner.width - searchWidth - searchInset - ControlGap;
             Widgets.Label(new Rect(inner.x, inner.y + 2f, titleWidth, 26f), activeSlot.Key.FullLabel.Truncate(titleWidth));
-            const float pickerTop = 130f;
+            float pickerTop = 130f;
             DrawColorControls(new Rect(inner.x, inner.y + 30f, inner.width, 94f));
             if (activeSlot.Looks.Count == 0)
             {
@@ -535,6 +545,13 @@ namespace Annelitrice
             {
                 search = nextSearch;
                 catalogScroll = Vector2.zero;
+            }
+
+            Look selected = SelectedLook(activeSlot);
+            if (selected?.HasVariants == true)
+            {
+                DrawVariantButton(new Rect(inner.x, inner.y + pickerTop, inner.width, 24f), selected);
+                pickerTop += 24f + ControlGap;
             }
 
             Rect grid = new Rect(inner.x, inner.y + pickerTop, inner.width, Mathf.Max(0f, inner.height - pickerTop));
@@ -572,6 +589,19 @@ namespace Annelitrice
                 || (look.Plan.modContentPack?.Name?.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) ?? -1) >= 0;
         }
 
+        private void DrawVariantButton(Rect rect, Look look)
+        {
+            float width = Mathf.Min(145f, rect.width);
+            var button = new Rect(rect.xMax - width, rect.y, width, rect.height);
+            TooltipHandler.TipRegion(button, "Anneli.Glamour.RerollVariantTip".Translate());
+            if (!Widgets.ButtonText(button, "Anneli.Glamour.RerollVariant".Translate()))
+                return;
+
+            CommitPendingColor();
+            if (!glamour.TryRerollVariant(look.Plan))
+                Messages.Message("Anneli.Glamour.RerollVariantFailed".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+        }
+
         private void DrawLook(Rect rect, Look look)
         {
             Widgets.DrawMenuSection(rect);
@@ -588,7 +618,7 @@ namespace Annelitrice
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
 
-            TooltipHandler.TipRegion(rect, look.Apparel.LabelCap + "\n" + string.Join(", ", look.Slots.Select(slot => slot.FullLabel)));
+            TooltipHandler.TipRegion(rect, look.Apparel.LabelCap);
             if (!Widgets.ButtonInvisible(rect))
                 return;
 

@@ -32,6 +32,9 @@
 	<Anneli.Glamour.ZoomIn>Zoom in</Anneli.Glamour.ZoomIn>
 	<Anneli.Glamour.ZoomOut>Zoom out</Anneli.Glamour.ZoomOut>
 	<Anneli.Glamour.Color>Apparel color</Anneli.Glamour.Color>
+	<Anneli.Glamour.RerollVariant>Reroll variant</Anneli.Glamour.RerollVariant>
+	<Anneli.Glamour.RerollVariantTip>Roll a different texture variant for the selected look.</Anneli.Glamour.RerollVariantTip>
+	<Anneli.Glamour.RerollVariantFailed>Could not roll another texture variant for this look.</Anneli.Glamour.RerollVariantFailed>
 	<Anneli.Glamour.DefaultColor>Default color</Anneli.Glamour.DefaultColor>
 	<Anneli.Glamour.DefaultColorTip>Use the apparel's color preset. Turn this off or edit RGB to apply the custom color.</Anneli.Glamour.DefaultColorTip>
 	<Anneli.Glamour.EmptySlot>Empty</Anneli.Glamour.EmptySlot>
