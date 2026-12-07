@@ -1,5 +1,4 @@
 ﻿using RimWorld;
-using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -11,7 +10,7 @@ namespace Annelitrice
 		{
 			get
 			{
-				return SelThing?.TryGetComp<CompContainPawn>()?.GetDirectlyHeldThings()?.FirstOrDefault() as Pawn;
+				return SelThing?.TryGetComp<CompContainPawn>()?.ContainedPawn;
 			}
 		}
 		public override bool IsVisible

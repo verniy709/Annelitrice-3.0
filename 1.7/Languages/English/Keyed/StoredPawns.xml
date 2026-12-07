@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Anneli.StoredPawns.Title>Stored Annelitrice List</Anneli.StoredPawns.Title>
+  <Anneli.StoredPawns.CommandDesc>Browse annelitrice pawns stored in corpses, eggs, larvae, and pupae on this map.</Anneli.StoredPawns.CommandDesc>
+  <Anneli.StoredPawns.Search>Search</Anneli.StoredPawns.Search>
+  <Anneli.StoredPawns.SearchTip>Search by pawn name or pawn kind.</Anneli.StoredPawns.SearchTip>
+  <Anneli.StoredPawns.Stage>Stage</Anneli.StoredPawns.Stage>
+  <Anneli.StoredPawns.ItemStatus>Item status</Anneli.StoredPawns.ItemStatus>
+  <Anneli.StoredPawns.Any>Any</Anneli.StoredPawns.Any>
+  <Anneli.StoredPawns.Egg>Egg</Anneli.StoredPawns.Egg>
+  <Anneli.StoredPawns.Larva>Larva</Anneli.StoredPawns.Larva>
+  <Anneli.StoredPawns.Pupa>Pupa</Anneli.StoredPawns.Pupa>
+  <Anneli.StoredPawns.Allowed>Allowed</Anneli.StoredPawns.Allowed>
+  <Anneli.StoredPawns.Disallowed>Disallowed</Anneli.StoredPawns.Disallowed>
+  <Anneli.StoredPawns.Empty>Empty</Anneli.StoredPawns.Empty>
+  <Anneli.StoredPawns.ShowEmpty>Show empty pawn containers</Anneli.StoredPawns.ShowEmpty>
+  <Anneli.StoredPawns.RequiredTraits>Required traits</Anneli.StoredPawns.RequiredTraits>
+  <Anneli.StoredPawns.ExcludedTraits>Excluded traits</Anneli.StoredPawns.ExcludedTraits>
+  <Anneli.StoredPawns.ClearTraits>Clear trait selection</Anneli.StoredPawns.ClearTraits>
+  <Anneli.StoredPawns.Skill>Skill to filter</Anneli.StoredPawns.Skill>
+  <Anneli.StoredPawns.MinSkill>Minimum skill level</Anneli.StoredPawns.MinSkill>
+  <Anneli.StoredPawns.MinAge>Minimum biological age</Anneli.StoredPawns.MinAge>
+  <Anneli.StoredPawns.MaxAge>Maximum biological age</Anneli.StoredPawns.MaxAge>
+  <Anneli.StoredPawns.ResetFilters>Reset filters</Anneli.StoredPawns.ResetFilters>
+  <Anneli.StoredPawns.AllowFiltered>Allow all filtered ({0})</Anneli.StoredPawns.AllowFiltered>
+  <Anneli.StoredPawns.DisallowFiltered>Disallow all filtered ({0})</Anneli.StoredPawns.DisallowFiltered>
+  <Anneli.StoredPawns.BatchTip>Applies to matching eggs and pupae. The number shows how many items will change.</Anneli.StoredPawns.BatchTip>
+  <Anneli.StoredPawns.Matching>{0} matching containers</Anneli.StoredPawns.Matching>
+  <Anneli.StoredPawns.Pawn>Pawn</Anneli.StoredPawns.Pawn>
+  <Anneli.StoredPawns.Age>Age</Anneli.StoredPawns.Age>
+  <Anneli.StoredPawns.Traits>Traits</Anneli.StoredPawns.Traits>
+  <Anneli.StoredPawns.NoMatches>No stored pawns or containers match these filters.</Anneli.StoredPawns.NoMatches>
+  <Anneli.StoredPawns.DetailsTip>Show the stored pawn's kind, traits, and all skills.</Anneli.StoredPawns.DetailsTip>
+  <Anneli.StoredPawns.Locate>Locate</Anneli.StoredPawns.Locate>
+  <Anneli.StoredPawns.LocateTip>Select this corpse, egg, larva, or pupa on the map.</Anneli.StoredPawns.LocateTip>
+  <Anneli.StoredPawns.PawnKind>Pawn kind: {0}</Anneli.StoredPawns.PawnKind>
+  <Anneli.StoredPawns.TraitDetails>Traits: {0}</Anneli.StoredPawns.TraitDetails>
+  <Anneli.StoredPawns.NoSkills>No skills</Anneli.StoredPawns.NoSkills>
+  <Anneli.StoredPawns.Corpse>Corpse</Anneli.StoredPawns.Corpse>
+  <Anneli.StoredPawns.Faction>Faction</Anneli.StoredPawns.Faction>
+  <Anneli.StoredPawns.NoFaction>No faction</Anneli.StoredPawns.NoFaction>
+  <Anneli.StoredPawns.FactionDetails>Faction: {0}</Anneli.StoredPawns.FactionDetails>
+  <Anneli.StoredPawns.ShowFilters>Show filters</Anneli.StoredPawns.ShowFilters>
+  <Anneli.StoredPawns.HideFilters>Hide filters</Anneli.StoredPawns.HideFilters>
+</LanguageData>

@@ -36,6 +36,7 @@
     <soundDrop>Standard_Drop</soundDrop>
     <tickerType>Normal</tickerType>
     <comps>
+      <li Class="CompProperties_Forbiddable"/>
       <li>
         <compClass>Annelitrice.CompContainPawn</compClass>
       </li>

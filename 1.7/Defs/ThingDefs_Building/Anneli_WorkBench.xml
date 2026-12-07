@@ -23,8 +23,9 @@
 		<costStuffCount>50</costStuffCount>
 		<rotatable>true</rotatable>
 		<stuffCategories>
-			<li>Stony</li>
 			<li>Metallic</li>
+			<li>Woody</li>
+			<li>Stony</li>
 		</stuffCategories>
 		<statBases>
 			<Beauty>2</Beauty>
@@ -40,6 +41,11 @@
 		<hasInteractionCell>True</hasInteractionCell>
 		<interactionCellOffset>(0,0,-1)</interactionCellOffset>
 		<surfaceType>Item</surfaceType>
+		<comps>
+			<li>
+				<compClass>Annelitrice.CompStoredPawnsAccess</compClass>
+			</li>
+		</comps>
 		<inspectorTabs>
 			<li>ITab_Bills</li>
 		</inspectorTabs>

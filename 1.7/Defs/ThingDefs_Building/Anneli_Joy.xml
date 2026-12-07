@@ -40,7 +40,9 @@
       <Cloth>50</Cloth>
     </costList>
     <stuffCategories>
+      <li>Metallic</li>
       <li>Woody</li>
+      <li>Stony</li>
     </stuffCategories>
     <costStuffCount>50</costStuffCount>
     <size>(1,1)</size>

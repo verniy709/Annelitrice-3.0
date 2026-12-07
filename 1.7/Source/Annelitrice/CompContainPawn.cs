@@ -18,6 +18,15 @@ namespace Annelitrice
 		{
 			return innerContainer;
 		}
+
+		public Pawn ContainedPawn => innerContainer?.Count > 0 ? innerContainer[0] : null;
+
+		public override IEnumerable<Gizmo> CompGetGizmosExtra()
+		{
+			if (parent.Spawned)
+				yield return CompStoredPawnsAccess.CreateCommand(parent, parent);
+		}
+
         public override void PostExposeData()
         {
 			Scribe_Deep.Look(ref innerContainer, "CompContainPawn_innerContainer", new object[] { this });

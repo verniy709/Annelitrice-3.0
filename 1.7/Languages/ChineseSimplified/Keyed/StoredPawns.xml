@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Anneli.StoredPawns.Title>安妮莉特丝人物列表</Anneli.StoredPawns.Title>
+  <Anneli.StoredPawns.CommandDesc>查看当前地图上储存在尸体、蛋、幼虫和蛹中的人物。</Anneli.StoredPawns.CommandDesc>
+  <Anneli.StoredPawns.Search>搜索</Anneli.StoredPawns.Search>
+  <Anneli.StoredPawns.SearchTip>按人物姓名或种类搜索。</Anneli.StoredPawns.SearchTip>
+  <Anneli.StoredPawns.Stage>阶段</Anneli.StoredPawns.Stage>
+  <Anneli.StoredPawns.ItemStatus>物品状态</Anneli.StoredPawns.ItemStatus>
+  <Anneli.StoredPawns.Any>不限</Anneli.StoredPawns.Any>
+  <Anneli.StoredPawns.Egg>蛋</Anneli.StoredPawns.Egg>
+  <Anneli.StoredPawns.Larva>幼虫</Anneli.StoredPawns.Larva>
+  <Anneli.StoredPawns.Pupa>蛹</Anneli.StoredPawns.Pupa>
+  <Anneli.StoredPawns.Allowed>允许</Anneli.StoredPawns.Allowed>
+  <Anneli.StoredPawns.Disallowed>禁用</Anneli.StoredPawns.Disallowed>
+  <Anneli.StoredPawns.Empty>空</Anneli.StoredPawns.Empty>
+  <Anneli.StoredPawns.ShowEmpty>显示空容器</Anneli.StoredPawns.ShowEmpty>
+  <Anneli.StoredPawns.RequiredTraits>必须的特性</Anneli.StoredPawns.RequiredTraits>
+  <Anneli.StoredPawns.ExcludedTraits>排除的特性</Anneli.StoredPawns.ExcludedTraits>
+  <Anneli.StoredPawns.ClearTraits>清空特性选择</Anneli.StoredPawns.ClearTraits>
+  <Anneli.StoredPawns.Skill>筛选的技能</Anneli.StoredPawns.Skill>
+  <Anneli.StoredPawns.MinSkill>最低技能等级</Anneli.StoredPawns.MinSkill>
+  <Anneli.StoredPawns.MinAge>最低生理年龄</Anneli.StoredPawns.MinAge>
+  <Anneli.StoredPawns.MaxAge>最高生理年龄</Anneli.StoredPawns.MaxAge>
+  <Anneli.StoredPawns.ResetFilters>重置筛选</Anneli.StoredPawns.ResetFilters>
+  <Anneli.StoredPawns.AllowFiltered>允许当前页面所有匹配项（{0}）</Anneli.StoredPawns.AllowFiltered>
+  <Anneli.StoredPawns.DisallowFiltered>禁用当前页面所有匹配项（{0}）</Anneli.StoredPawns.DisallowFiltered>
+  <Anneli.StoredPawns.BatchTip>适用于符合筛选条件的蛋和蛹，数字表示将改变状态的物品数量。</Anneli.StoredPawns.BatchTip>
+  <Anneli.StoredPawns.Matching>{0} 个匹配的容器</Anneli.StoredPawns.Matching>
+  <Anneli.StoredPawns.Pawn>人物</Anneli.StoredPawns.Pawn>
+  <Anneli.StoredPawns.Age>年龄</Anneli.StoredPawns.Age>
+  <Anneli.StoredPawns.Traits>特性</Anneli.StoredPawns.Traits>
+  <Anneli.StoredPawns.NoMatches>没有符合筛选条件的储存人物或容器。</Anneli.StoredPawns.NoMatches>
+  <Anneli.StoredPawns.DetailsTip>查看储存人物的种类、特性和全部技能。</Anneli.StoredPawns.DetailsTip>
+  <Anneli.StoredPawns.Locate>定位</Anneli.StoredPawns.Locate>
+  <Anneli.StoredPawns.LocateTip>在地图上选中这个尸体、蛋、幼虫或蛹。</Anneli.StoredPawns.LocateTip>
+  <Anneli.StoredPawns.PawnKind>人物种类：{0}</Anneli.StoredPawns.PawnKind>
+  <Anneli.StoredPawns.TraitDetails>特性：{0}</Anneli.StoredPawns.TraitDetails>
+  <Anneli.StoredPawns.NoSkills>无技能</Anneli.StoredPawns.NoSkills>
+  <Anneli.StoredPawns.Corpse>尸体</Anneli.StoredPawns.Corpse>
+  <Anneli.StoredPawns.Faction>派系</Anneli.StoredPawns.Faction>
+  <Anneli.StoredPawns.NoFaction>无派系</Anneli.StoredPawns.NoFaction>
+  <Anneli.StoredPawns.FactionDetails>派系：{0}</Anneli.StoredPawns.FactionDetails>
+  <Anneli.StoredPawns.ShowFilters>显示筛选</Anneli.StoredPawns.ShowFilters>
+  <Anneli.StoredPawns.HideFilters>隐藏筛选</Anneli.StoredPawns.HideFilters>
+</LanguageData>
