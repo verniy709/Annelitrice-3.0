@@ -36,6 +36,14 @@ namespace Annelitrice.HarmonyPatches
 
 				yield return gizmo;
 			}
+
+			if (multiSelect || !__instance.Spawned || __instance.def != AnnelitriceDefOf.Annelitrice)
+				yield break;
+
+			yield return CompStoredPawnsAccess.CreateCommand(__instance);
+			Command_Action glamour = CompGlamour.CommandFor(__instance);
+			if (glamour != null)
+				yield return glamour;
 		}
 	}
 }

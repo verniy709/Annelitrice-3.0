@@ -32,15 +32,20 @@ namespace Annelitrice
     }
 
     [HarmonyPatch(typeof(Corpse), nameof(Corpse.GetGizmos))]
-    internal static class StoredPawnsCorpseGizmo
+    internal static class AnnelitriceCorpseGizmos
     {
         private static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result, Corpse __instance)
         {
             foreach (Gizmo gizmo in __result)
                 yield return gizmo;
 
-            if (__instance.Spawned && __instance.def == AnnelitriceDefOf.AnnelitriceCorpse)
-                yield return CompStoredPawnsAccess.CreateCommand(__instance, __instance);
+            if (!__instance.Spawned || __instance.InnerPawn?.def != AnnelitriceDefOf.Annelitrice)
+                yield break;
+
+            yield return CompStoredPawnsAccess.CreateCommand(__instance, __instance);
+            Command_Action glamour = CompGlamour.CommandFor(__instance);
+            if (glamour != null)
+                yield return glamour;
         }
     }
 }

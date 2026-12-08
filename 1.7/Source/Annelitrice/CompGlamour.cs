@@ -71,6 +71,50 @@ namespace Annelitrice
                 hideEquippedApparel, pickerColor, useDefaultColor);
         }
 
+        internal GlamourPreset CaptureAllApparel(out int skipped)
+        {
+            var looks = new List<GlamourPreset.Look>();
+            var occupied = new List<ThingDef>();
+            skipped = 0;
+            if (TryGetPlan(Pawn, out Dictionary<string, MultiTexDef> plan))
+            {
+                var byName = new Dictionary<string, MultiTexDef>(StringComparer.Ordinal);
+                foreach (MultiTexDef entry in plan.Values)
+                    byName[entry.defName] = entry;
+
+                BodyDef body = Pawn.RaceProps.body;
+                foreach (string name in selectedLooks)
+                {
+                    byName.TryGetValue(name, out MultiTexDef look);
+                    ThingDef def = ApparelFor(look);
+                    if (def == null || occupied.Any(existing => Conflicts(existing, def, body)))
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    occupied.Add(def);
+                    looks.Add(new GlamourPreset.Look(name, TintForLook(name), VariantSeedForLook(name)));
+                }
+
+                foreach (Apparel item in Pawn.apparel.WornApparel)
+                {
+                    if (!plan.TryGetValue(ApparelKey(item.def), out MultiTexDef look) || ApparelFor(look) == null
+                        || occupied.Any(existing => Conflicts(existing, item.def, body)))
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    occupied.Add(item.def);
+                    int seed = GlamourRendering.EquippedVariantSeed(Pawn, look, item.def);
+                    looks.Add(new GlamourPreset.Look(look.defName, item.DrawColor, seed));
+                }
+            }
+
+            return new GlamourPreset(Pawn.LabelShortCap, looks, true, pickerColor, useDefaultColor);
+        }
+
         internal int VariantSeedForLook(string name)
         {
             return lookVariantSeeds.TryGetValue(name, out int seed) ? seed : GlamourRendering.DefaultVariantSeed(Pawn, name);
@@ -289,13 +333,31 @@ namespace Annelitrice
             }
         }
 
-        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        internal static CompGlamour ForTarget(Thing target)
         {
-            if (!GlamourRendering.Installed || !Pawn.IsColonistPlayerControlled
-                || Find.Selector.NumSelected != 1 || !TryGetPlan(Pawn, out _))
-                yield break;
+            if (target?.Spawned != true)
+                return null;
 
-            yield return new Command_Action
+            Pawn pawn = target switch
+            {
+                Pawn { Dead: false } living => living,
+                Corpse corpse => corpse.InnerPawn,
+                _ => null
+            };
+            return pawn != null && pawn.def == AnnelitriceDefOf.Annelitrice && pawn.apparel != null
+                ? pawn.GetComp<CompGlamour>() : null;
+        }
+
+        internal static Command_Action CommandFor(Thing target)
+        {
+            if (!GlamourRendering.Installed || (target is Pawn && Find.Selector?.NumSelected != 1))
+                return null;
+
+            CompGlamour glamour = ForTarget(target);
+            if (glamour == null || !TryGetPlan(glamour.Pawn, out _))
+                return null;
+
+            return new Command_Action
             {
                 defaultLabel = "Anneli.Glamour".Translate(),
                 defaultDesc = "Anneli.Glamour.Description".Translate(),
@@ -303,12 +365,15 @@ namespace Annelitrice
                 icon = ContentFinder<Texture2D>.Get("Anneli_Building/OutfitStand_SwapApparelGizmoIcon"),
                 action = () =>
                 {
+                    if (ForTarget(target) != glamour)
+                        return;
+
                     if (Find.WindowStack.WindowOfType<GlamourWindow>() is GlamourWindow open)
                     {
-                        open.ShowPawn(this);
+                        open.ShowTarget(target);
                         return;
                     }
-                    Find.WindowStack.Add(new GlamourWindow(this));
+                    Find.WindowStack.Add(new GlamourWindow(glamour, target));
                 }
             };
         }

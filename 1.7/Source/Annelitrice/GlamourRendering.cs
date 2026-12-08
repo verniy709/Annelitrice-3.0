@@ -123,6 +123,25 @@ namespace Annelitrice
             return false;
         }
 
+        internal static int EquippedVariantSeed(Pawn pawn, MultiTexDef look, ThingDef apparel)
+        {
+            int seed = DefaultVariantSeed(pawn, look.defName);
+            if (!HasTextureVariants(look)
+                || pawn.GetComp<MultiRenderComp>()?.storedDataApparel?.TryGetValue(CompGlamour.ApparelKey(apparel), out MultiTexEpoch epoch) != true
+                || epoch == null || epoch.batches.NullOrEmpty())
+                return seed;
+
+            string[] keys = epoch.batches.Select(batch => batch.keyName).ToArray();
+            // NareisLib saves the equipped keys rather than their seed. Find a matching roll for the preset.
+            for (int attempt = 0; attempt < 128; attempt++)
+            {
+                int candidate = unchecked(seed + attempt);
+                if (keys.SequenceEqual(ResolveVariantKeys(look, candidate)))
+                    return candidate;
+            }
+            return seed;
+        }
+
         internal static string[] ResolveVariantKeys(MultiTexDef def, int seed)
         {
             var actionLevels = new List<TextureLevels>();

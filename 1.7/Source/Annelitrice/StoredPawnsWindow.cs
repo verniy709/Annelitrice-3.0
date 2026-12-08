@@ -22,39 +22,46 @@ namespace Annelitrice
         private static readonly Regex Digits = new Regex("^[0-9]*$");
         private static Vector2? lastPosition;
 
-        private enum Stage { Any, Corpse, Egg, Larva, Pupa }
-        private enum ItemStatus { Any, Allowed, Disallowed }
-        private enum SortColumn { Name, Age, Skill }
+        internal enum Stage { Any, Pawn, Corpse, Egg, Larva, Pupa }
+        internal enum ItemStatus { Any, Allowed, Disallowed }
+        internal enum SortColumn { Name, Age, Skill }
 
         private readonly Thing focus;
         private readonly List<Entry> entries = new List<Entry>();
-        private readonly List<Trait> requiredTraits = new List<Trait>();
-        private readonly List<Trait> excludedTraits = new List<Trait>();
         private readonly List<SkillDef> skillOptions;
 
         private Map map;
         private long nextRefreshAt;
         private Vector2 scroll;
         private Vector2 filterScroll;
-        private bool showFilters = true;
         private Thing expanded;
         private bool scrollToFocus = true;
-        private Stage stage;
-        private ItemStatus itemStatus;
-        private SortColumn sortColumn;
-        private bool descending;
-        private bool showEmpty = true;
-        private bool filterByFaction;
-        private Faction faction;
-        private string search = "";
-        private string minAge = "";
-        private string maxAge = "";
-        private string minSkill = "";
-        private SkillDef skill = SkillDefOf.Crafting;
+
+        private readonly FilterState filters;
+
+        internal sealed class FilterState
+        {
+            internal readonly List<Trait> RequiredTraits = new List<Trait>();
+            internal readonly List<Trait> ExcludedTraits = new List<Trait>();
+            internal bool ShowFilters = true;
+            internal Stage Stage;
+            internal ItemStatus ItemStatus;
+            internal SortColumn SortColumn;
+            internal bool Descending;
+            internal bool ShowEmpty = true;
+            internal bool FilterByFaction;
+            internal Faction Faction;
+            internal string Search = "";
+            internal string MinAge = "";
+            internal string MaxAge = "";
+            internal string MinSkill = "";
+            internal SkillDef Skill = SkillDefOf.Crafting;
+        }
 
         internal StoredPawnsWindow(Map map, Thing focus)
         {
             this.focus = focus;
+            filters = Current.Game?.GetComponent<StoredPawnsSession>()?.Filters ?? new FilterState();
             doCloseX = true;
             draggable = true;
             closeOnAccept = false;
@@ -118,6 +125,7 @@ namespace Annelitrice
             if (map == null)
                 return;
 
+            AddEntries(AnnelitriceDefOf.Annelitrice, Stage.Pawn);
             AddEntries(AnnelitriceDefOf.AnnelitriceCorpse, Stage.Corpse);
             AddEntries(AnnelitriceDefOf.Anneli_ColonistEgg, Stage.Egg);
             AddEntries(AnnelitriceDefOf.Anneli_OutsiderEgg, Stage.Egg);
@@ -132,7 +140,8 @@ namespace Annelitrice
 
             foreach (Thing thing in map.listerThings.ThingsOfDef(def))
             {
-                if (thing.Spawned && !thing.Position.Fogged(map))
+                if (thing.Spawned && !thing.Position.Fogged(map)
+                    && (entryStage != Stage.Pawn || thing is Pawn { Dead: false }))
                     entries.Add(new Entry(thing, entryStage));
             }
         }
@@ -154,12 +163,12 @@ namespace Annelitrice
                 Text.Font = GameFont.Medium;
                 DrawCell(new Rect(0, 0, toggle.x - 8f, 34), Label("Title"));
                 Text.Font = GameFont.Small;
-                if (Widgets.ButtonText(toggle, Label(showFilters ? "HideFilters" : "ShowFilters")))
-                    showFilters = !showFilters;
+                if (Widgets.ButtonText(toggle, Label(filters.ShowFilters ? "HideFilters" : "ShowFilters")))
+                    filters.ShowFilters = !filters.ShowFilters;
 
                 int columns = inRect.width < 740f ? 2 : 4;
                 float filterContentHeight = 12 / columns * FilterRowHeight;
-                float filterHeight = showFilters ? Mathf.Clamp(inRect.height - 220f, 0, filterContentHeight) : 0;
+                float filterHeight = filters.ShowFilters ? Mathf.Clamp(inRect.height - 220f, 0, filterContentHeight) : 0;
                 float y = 38f;
                 if (filterHeight > 0)
                 {
@@ -223,33 +232,33 @@ namespace Annelitrice
             try
             {
                 Rect searchBox = Field(0, "Search");
-                search = Widgets.TextField(searchBox, search, 100);
+                filters.Search = Widgets.TextField(searchBox, filters.Search, 100);
                 TooltipHandler.TipRegion(searchBox, Label("SearchTip"));
 
-                if (Widgets.ButtonText(Field(1, "Stage"), Label(stage.ToString())))
-                    ShowOptions(new[] { Stage.Any, Stage.Corpse, Stage.Egg, Stage.Larva, Stage.Pupa },
-                        value => Label(value.ToString()), value => stage = value);
+                if (Widgets.ButtonText(Field(1, "Stage"), Label(filters.Stage.ToString())))
+                    ShowOptions(Enum.GetValues<Stage>(),
+                        value => Label(value.ToString()), value => filters.Stage = value);
 
-                if (Widgets.ButtonText(Field(2, "ItemStatus"), Label(itemStatus.ToString())))
+                if (Widgets.ButtonText(Field(2, "ItemStatus"), Label(filters.ItemStatus.ToString())))
                     ShowOptions(new[] { ItemStatus.Any, ItemStatus.Allowed, ItemStatus.Disallowed },
-                        value => Label(value.ToString()), value => itemStatus = value);
+                        value => Label(value.ToString()), value => filters.ItemStatus = value);
 
                 Rect empty = Slot(3);
                 Rect emptyToggle = new Rect(empty.x, empty.y + 22, empty.width, 28);
                 string emptyLabel = Label("ShowEmpty");
-                Widgets.CheckboxLabeled(emptyToggle, emptyLabel.Truncate(empty.width - 28, null), ref showEmpty);
+                Widgets.CheckboxLabeled(emptyToggle, emptyLabel.Truncate(empty.width - 28, null), ref filters.ShowEmpty);
                 TooltipHandler.TipRegion(emptyToggle, emptyLabel);
 
-                DrawTraitFilter(Field(4, "RequiredTraits"), requiredTraits, excludedTraits);
-                DrawTraitFilter(Field(5, "ExcludedTraits"), excludedTraits, requiredTraits);
+                DrawTraitFilter(Field(4, "RequiredTraits"), filters.RequiredTraits, filters.ExcludedTraits);
+                DrawTraitFilter(Field(5, "ExcludedTraits"), filters.ExcludedTraits, filters.RequiredTraits);
 
                 Rect skillPicker = Field(6, "Skill");
-                if (Widgets.ButtonText(skillPicker, skill.LabelCap.Truncate(skillPicker.width - 12, null)))
-                    ShowOptions(skillOptions, def => def.LabelCap, def => skill = def);
+                if (Widgets.ButtonText(skillPicker, filters.Skill.LabelCap.Truncate(skillPicker.width - 12, null)))
+                    ShowOptions(skillOptions, def => def.LabelCap, def => filters.Skill = def);
 
-                minSkill = Widgets.TextField(Field(7, "MinSkill"), minSkill, 3, Digits);
-                minAge = Widgets.TextField(Field(8, "MinAge"), minAge, 6, Digits);
-                maxAge = Widgets.TextField(Field(9, "MaxAge"), maxAge, 6, Digits);
+                filters.MinSkill = Widgets.TextField(Field(7, "MinSkill"), filters.MinSkill, 3, Digits);
+                filters.MinAge = Widgets.TextField(Field(8, "MinAge"), filters.MinAge, 6, Digits);
+                filters.MaxAge = Widgets.TextField(Field(9, "MaxAge"), filters.MaxAge, 6, Digits);
                 DrawFactionFilter(Field(10, "Faction"));
                 Rect reset = Slot(11);
                 if (Widgets.ButtonText(new Rect(reset.x, reset.y + 22, reset.width, 28), Label("ResetFilters")))
@@ -263,19 +272,19 @@ namespace Annelitrice
 
         private void ResetFilters()
         {
-            search = minAge = maxAge = minSkill = "";
-            stage = Stage.Any;
-            itemStatus = ItemStatus.Any;
-            showEmpty = true;
+            filters.Search = filters.MinAge = filters.MaxAge = filters.MinSkill = "";
+            filters.Stage = Stage.Any;
+            filters.ItemStatus = ItemStatus.Any;
+            filters.ShowEmpty = true;
             SetFactionFilter(false, null);
-            requiredTraits.Clear();
-            excludedTraits.Clear();
+            filters.RequiredTraits.Clear();
+            filters.ExcludedTraits.Clear();
             scroll = Vector2.zero;
         }
 
         private void DrawFactionFilter(Rect rect)
         {
-            string selection = filterByFaction ? faction?.Name ?? Label("NoFaction") : Label("Any");
+            string selection = filters.FilterByFaction ? filters.Faction?.Name ?? Label("NoFaction") : Label("Any");
             string clipped = selection.Truncate(rect.width - 12, null);
             if (clipped != selection)
                 TooltipHandler.TipRegion(rect, selection);
@@ -288,7 +297,7 @@ namespace Annelitrice
                 new FloatMenuOption(Label("NoFaction"), () => SetFactionFilter(true, null))
             };
             IEnumerable<Faction> factions = entries.Select(entry => entry.Faction)
-                .Append(faction)
+                .Append(filters.Faction)
                 .Where(value => value != null)
                 .Distinct()
                 .OrderBy(value => value.Name, StringComparer.CurrentCultureIgnoreCase);
@@ -299,8 +308,8 @@ namespace Annelitrice
 
         private void SetFactionFilter(bool active, Faction value)
         {
-            filterByFaction = active;
-            faction = value;
+            filters.FilterByFaction = active;
+            filters.Faction = value;
         }
 
         private void DrawTraitFilter(Rect rect, List<Trait> selected, List<Trait> other)
@@ -316,8 +325,8 @@ namespace Annelitrice
                 new FloatMenuOption(Label("ClearTraits"), selected.Clear)
             };
             IEnumerable<Trait> traits = entries.SelectMany(entry => entry.Traits)
-                .Concat(requiredTraits)
-                .Concat(excludedTraits)
+                .Concat(filters.RequiredTraits)
+                .Concat(filters.ExcludedTraits)
                 .GroupBy(trait => (trait.def, trait.Degree))
                 .Select(group => group.First())
                 .OrderBy(trait => trait.Label, StringComparer.CurrentCultureIgnoreCase);
@@ -328,7 +337,7 @@ namespace Annelitrice
                 {
                     if (selected.RemoveAll(choice => SameTrait(choice, trait)) == 0)
                     {
-                        selected.Add(trait);
+                        selected.Add(new Trait(trait.def, trait.Degree, forced: false));
                         other.RemoveAll(choice => SameTrait(choice, trait));
                     }
                 }));
@@ -346,34 +355,35 @@ namespace Annelitrice
 
         private List<Entry> GetMatches()
         {
-            string query = search.Trim();
-            int? minimumAge = int.TryParse(minAge, out int min) ? min : null;
-            int? maximumAge = int.TryParse(maxAge, out int max) ? max : null;
-            int? minimumSkill = int.TryParse(minSkill, out int level) ? level : null;
+            string query = filters.Search.Trim();
+            int? minimumAge = int.TryParse(filters.MinAge, out int min) ? min : null;
+            int? maximumAge = int.TryParse(filters.MaxAge, out int max) ? max : null;
+            int? minimumSkill = int.TryParse(filters.MinSkill, out int level) ? level : null;
 
             IEnumerable<Entry> matches = entries.Where(entry => entry.Thing.Spawned && entry.Thing.Map == map
-                && (stage == Stage.Any || stage == entry.Stage)
-                && (showEmpty || entry.Pawn != null)
-                && (!filterByFaction || entry.Pawn != null && entry.Faction == faction)
-                && (itemStatus == ItemStatus.Any || entry.Forbiddable != null
-                    && entry.Forbiddable.Forbidden == (itemStatus == ItemStatus.Disallowed))
+                && (entry.Stage != Stage.Pawn || !entry.Pawn.Dead)
+                && (filters.Stage == Stage.Any || filters.Stage == entry.Stage)
+                && (filters.ShowEmpty || entry.Pawn != null)
+                && (!filters.FilterByFaction || entry.Pawn != null && entry.Faction == filters.Faction)
+                && (filters.ItemStatus == ItemStatus.Any || entry.Forbiddable != null
+                    && entry.Forbiddable.Forbidden == (filters.ItemStatus == ItemStatus.Disallowed))
                 && (query.Length == 0 || entry.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0
                     || entry.Kind.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)
                 && (!minimumAge.HasValue || entry.Age >= minimumAge.Value)
                 && (!maximumAge.HasValue || entry.Age <= maximumAge.Value)
-                && (!minimumSkill.HasValue || entry.Skill(skill)?.Level >= minimumSkill.Value)
-                && requiredTraits.All(trait => entry.HasTrait(trait))
-                && !excludedTraits.Any(trait => entry.HasTrait(trait)));
+                && (!minimumSkill.HasValue || entry.Skill(filters.Skill)?.Level >= minimumSkill.Value)
+                && filters.RequiredTraits.All(trait => entry.HasTrait(trait))
+                && !filters.ExcludedTraits.Any(trait => entry.HasTrait(trait)));
 
-            if (sortColumn == SortColumn.Name)
-                return (descending ? matches.OrderByDescending(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)
+            if (filters.SortColumn == SortColumn.Name)
+                return (filters.Descending ? matches.OrderByDescending(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)
                     : matches.OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)).ToList();
 
-            Func<Entry, int?> sortValue = sortColumn == SortColumn.Age
+            Func<Entry, int?> sortValue = filters.SortColumn == SortColumn.Age
                 ? entry => entry.Age
-                : entry => entry.Skill(skill)?.Level;
+                : entry => entry.Skill(filters.Skill)?.Level;
             IOrderedEnumerable<Entry> presentFirst = matches.OrderBy(entry => !sortValue(entry).HasValue);
-            IOrderedEnumerable<Entry> ordered = descending
+            IOrderedEnumerable<Entry> ordered = filters.Descending
                 ? presentFirst.ThenByDescending(sortValue) : presentFirst.ThenBy(sortValue);
             return ordered.ThenBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
@@ -415,19 +425,19 @@ namespace Annelitrice
             DrawCell(Cell(row, .21f, .30f), Label("Stage"));
             changed |= DrawSortButton(Cell(row, .30f, .37f), Label("Age"), SortColumn.Age);
             DrawCell(Cell(row, .37f, .61f), Label("Traits"));
-            changed |= DrawSortButton(Cell(row, .61f, .73f), skill.LabelCap, SortColumn.Skill);
+            changed |= DrawSortButton(Cell(row, .61f, .73f), filters.Skill.LabelCap, SortColumn.Skill);
             DrawCell(Cell(row, .73f, .86f), Label("ItemStatus"));
             return changed;
         }
 
         private bool DrawSortButton(Rect rect, string title, SortColumn column)
         {
-            string suffix = column == sortColumn ? (descending ? " ▼" : " ▲") : "";
+            string suffix = column == filters.SortColumn ? (filters.Descending ? " ▼" : " ▲") : "";
             if (!Widgets.ButtonText(rect, title.Truncate(rect.width - 20, null) + suffix, drawBackground: false))
                 return false;
 
-            descending = column == sortColumn ? !descending : column != SortColumn.Name;
-            sortColumn = column;
+            filters.Descending = column == filters.SortColumn ? !filters.Descending : column != SortColumn.Name;
+            filters.SortColumn = column;
             return true;
         }
 
@@ -493,7 +503,7 @@ namespace Annelitrice
             DrawCell(Cell(row, .21f, .30f), Label(entry.Stage.ToString()));
             DrawCell(Cell(row, .30f, .37f), entry.Age?.ToString() ?? NoValue);
             DrawCell(Cell(row, .37f, .61f), entry.TraitLabel);
-            DrawSkill(Cell(row, .61f, .73f), entry.Skill(skill));
+            DrawSkill(Cell(row, .61f, .73f), entry.Skill(filters.Skill));
 
             Rect status = Cell(row, .73f, .86f);
             if (entry.Forbiddable == null)
@@ -590,9 +600,14 @@ namespace Annelitrice
             {
                 Thing = thing;
                 Stage = stage;
-                Pawn = thing is Corpse corpse ? corpse.InnerPawn : thing.TryGetComp<CompContainPawn>()?.ContainedPawn;
+                Pawn = thing switch
+                {
+                    Corpse corpse => corpse.InnerPawn,
+                    Pawn pawn when stage == Stage.Pawn => pawn,
+                    _ => thing.TryGetComp<CompContainPawn>()?.ContainedPawn
+                };
                 Faction = Pawn?.Faction;
-                Forbiddable = stage == Stage.Larva ? null : thing.TryGetComp<CompForbiddable>();
+                Forbiddable = stage is Stage.Pawn or Stage.Larva ? null : thing.TryGetComp<CompForbiddable>();
                 Name = Pawn == null ? Label("Empty") : Pawn.LabelShortCap;
                 Kind = Pawn?.kindDef == null ? NoValue : Pawn.kindDef.LabelCap;
                 Age = Pawn?.ageTracker?.AgeBiologicalYears;
@@ -604,5 +619,12 @@ namespace Annelitrice
             internal SkillRecord Skill(SkillDef def) => Skills.FirstOrDefault(record => record.def == def && !record.TotallyDisabled);
             internal bool HasTrait(Trait choice) => Traits.Any(trait => SameTrait(trait, choice));
         }
+    }
+
+    internal sealed class StoredPawnsSession : GameComponent
+    {
+        internal readonly StoredPawnsWindow.FilterState Filters = new StoredPawnsWindow.FilterState();
+
+        public StoredPawnsSession(Game game) { }
     }
 }

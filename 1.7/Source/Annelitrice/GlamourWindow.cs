@@ -30,9 +30,11 @@ namespace Annelitrice
         private static readonly Color OccupiedSlotColor = new Color(0.62f, 0.51f, 0.22f, 0.18f);
         private static GlamourPreset clipboard;
         private CompGlamour glamour;
+        private Thing target;
         private readonly Dictionary<string, Look> catalog = new Dictionary<string, Look>();
         private readonly List<Apparel> lastWorn = new List<Apparel>();
         private readonly List<(int Group, Slot[] Slots)> slotRows = new List<(int, Slot[])>();
+        private readonly Dictionary<ThingDef, Color32> defaultApparelColors = new Dictionary<ThingDef, Color32>();
         private readonly int[] colors = new int[3];
         private readonly string[] colorText = new string[3];
         private Slot activeSlot;
@@ -71,13 +73,13 @@ namespace Annelitrice
         }
 
         internal Pawn Pawn => glamour.Pawn;
-        private bool CanEditPawn => IsEditable(Pawn);
+        private bool CanEditPawn => CompGlamour.ForTarget(target) == glamour;
         public override Vector2 InitialSize => new Vector2(Mathf.Max(1f, Mathf.Min(1180f, UI.screenWidth - 16f)),
-            Mathf.Max(1f, Mathf.Min(720f, UI.screenHeight - 16f)));
+            Mathf.Max(1f, Mathf.Min(770f, UI.screenHeight - 16f)));
 
-        internal GlamourWindow(CompGlamour glamour)
+        internal GlamourWindow(CompGlamour glamour, Thing target)
         {
-            BindPawn(glamour);
+            BindTarget(glamour, target);
             doCloseX = true;
             draggable = true;
             closeOnAccept = false;
@@ -87,28 +89,32 @@ namespace Annelitrice
             preventCameraMotion = false;
         }
 
-        private static bool IsEditable(Pawn pawn) => !pawn.Dead && !pawn.Destroyed && pawn.IsColonistPlayerControlled;
-
-        internal void ShowPawn(CompGlamour next)
+        internal void ShowTarget(Thing nextTarget)
         {
-            if (next == null || next == glamour || !IsEditable(next.Pawn))
+            if (nextTarget == target)
+                return;
+
+            CompGlamour next = CompGlamour.ForTarget(nextTarget);
+            if (next == null)
                 return;
 
             CommitPendingColor();
-            BindPawn(next);
+            BindTarget(next, nextTarget);
         }
 
         private void FollowSelection(Selector selector)
         {
-            if (selector?.SingleSelectedThing is Pawn selected && selected != Pawn)
-                ShowPawn(selected.GetComp<CompGlamour>());
+            if (selector?.SingleSelectedThing is Thing selected)
+                ShowTarget(selected);
         }
 
-        private void BindPawn(CompGlamour next)
+        private void BindTarget(CompGlamour next, Thing nextTarget)
         {
             glamour = next;
+            target = nextTarget;
             colorPending = false;
             InitializeColorFields();
+            defaultApparelColors.Clear();
             catalog.Clear();
             if (CompGlamour.TryGetPlan(Pawn, out Dictionary<string, MultiTexDef> plan))
             {
@@ -236,10 +242,7 @@ namespace Annelitrice
                     active: clipboard != null))
                 ApplyPreset(clipboard);
             if (Widgets.ButtonText(new Rect(rect.x + 2f * step, rect.y, width, rect.height), "Anneli.Glamour.Export".Translate()))
-            {
-                CommitPendingColor();
-                Find.WindowStack.Add(new GlamourExportDialog(glamour.CapturePreset()));
-            }
+                ExportOutfit();
             if (Widgets.ButtonText(new Rect(rect.x + 3f * step, rect.y, width, rect.height), "Anneli.Glamour.Import".Translate()))
                 ChoosePreset();
 
@@ -251,6 +254,28 @@ namespace Annelitrice
                 : "Anneli.Glamour.ClipboardSource".Translate(clipboard.Source);
             Widgets.Label(status, copied.Truncate(status.width));
             TooltipHandler.TipRegion(status, copied);
+        }
+
+        private void ExportOutfit()
+        {
+            if (!CanEditPawn)
+                return;
+
+            CommitPendingColor();
+            GlamourPreset preset = glamour.CaptureAllApparel(out int skipped);
+            if (preset.Looks.Count == 0 && skipped == 0)
+                preset = glamour.CapturePreset();
+            else if (preset.Looks.Count == 0)
+            {
+                Messages.Message("Anneli.Glamour.NoApparelToSave".Translate(), MessageTypeDefOf.RejectInput,
+                    historical: false);
+                return;
+            }
+
+            if (skipped > 0)
+                Messages.Message("Anneli.Glamour.ApparelSkipped".Translate(skipped), MessageTypeDefOf.NeutralEvent,
+                    historical: false);
+            Find.WindowStack.Add(new GlamourExportDialog(preset));
         }
 
         private void ChoosePreset()
@@ -533,7 +558,9 @@ namespace Annelitrice
             float titleWidth = inner.width - searchWidth - searchInset - ControlGap;
             Widgets.Label(new Rect(inner.x, inner.y + 2f, titleWidth, 26f), activeSlot.Key.FullLabel.Truncate(titleWidth));
             float pickerTop = 130f;
-            DrawColorControls(new Rect(inner.x, inner.y + 30f, inner.width, 94f));
+            Look selected = SelectedLook(activeSlot);
+            DrawColorControls(new Rect(inner.x, inner.y + 30f, inner.width, 94f),
+                selected?.Apparel ?? activeSlot.Worn.FirstOrDefault()?.def);
             if (activeSlot.Looks.Count == 0)
             {
                 Widgets.Label(new Rect(inner.x, inner.y + pickerTop, inner.width, 40f), "Anneli.Glamour.NoSlotLooks".Translate());
@@ -547,7 +574,6 @@ namespace Annelitrice
                 catalogScroll = Vector2.zero;
             }
 
-            Look selected = SelectedLook(activeSlot);
             if (selected?.HasVariants == true)
             {
                 DrawVariantButton(new Rect(inner.x, inner.y + pickerTop, inner.width, 24f), selected);
@@ -640,29 +666,53 @@ namespace Annelitrice
 
         private Color EditorColor => new Color32((byte)colors[0], (byte)colors[1], (byte)colors[2], 255);
 
-        private void DrawColorControls(Rect rect)
+        private Color32 DefaultApparelColor(ThingDef def)
+        {
+            if (def == null)
+                return Color.white;
+
+            if (!defaultApparelColors.TryGetValue(def, out Color32 color))
+            {
+                color = GlamourRendering.MakeVisualApparel(Pawn, def, null).DrawColor;
+                defaultApparelColors[def] = color;
+            }
+
+            return color;
+        }
+
+        private void DrawColorControls(Rect rect, ThingDef apparel)
         {
             Widgets.DrawMenuSection(rect);
             Rect controls = rect.ContractedBy(5f);
-            var swatch = new Rect(controls.x, controls.y + 2f, 16f, 16f);
-            Widgets.DrawBoxSolid(swatch, EditorColor);
-            Widgets.DrawBox(swatch);
-            TaggedString defaultLabel = "Anneli.Glamour.DefaultColor".Translate();
-            float defaultWidth = Mathf.Min(Text.CalcSize(defaultLabel).x + 28f, controls.width * 0.73f);
-            float headingWidth = controls.width - defaultWidth - 26f;
-            if (headingWidth > 0f)
-                Widgets.Label(new Rect(controls.x + 22f, controls.y, headingWidth, 22f),
-                    "Anneli.Glamour.Color".Translate().Truncate(headingWidth));
-
-            var defaultRect = new Rect(controls.xMax - defaultWidth, controls.y, defaultWidth, 22f);
             bool currentDefault = glamour.UseDefaultColor && !colorPending;
+            Color32 defaultColor = DefaultApparelColor(apparel);
+            string rgb = FormattableString.Invariant($"({defaultColor.r},{defaultColor.g},{defaultColor.b})");
+            float rgbWidth = Mathf.Min(Text.CalcSize("(255,255,255)").x + 2f, controls.width / 2f);
+            Rect rgbRect = new Rect(controls.xMax - rgbWidth, controls.y, rgbWidth, 22f);
+            Widgets.Label(rgbRect, rgb);
+
+            TaggedString defaultLabel = "Anneli.Glamour.DefaultColor".Translate();
+            float defaultWidth = Mathf.Min(Text.CalcSize(defaultLabel).x + 28f, rgbRect.x - controls.x - ControlGap);
+            Rect defaultRect = new Rect(rgbRect.x - ControlGap - defaultWidth, controls.y, defaultWidth, 22f);
+            float leftWidth = defaultRect.x - controls.x;
+            if (leftWidth >= 18f)
+            {
+                var swatch = new Rect(controls.x, controls.y + 2f, 16f, 16f);
+                Widgets.DrawBoxSolid(swatch, currentDefault ? (Color)defaultColor : EditorColor);
+                Widgets.DrawBox(swatch);
+                float headingWidth = leftWidth - 26f;
+                if (headingWidth > 0f)
+                    Widgets.Label(new Rect(controls.x + 22f, controls.y, headingWidth, 22f),
+                        "Anneli.Glamour.Color".Translate().Truncate(headingWidth));
+            }
+
             bool useDefault = currentDefault;
-            Widgets.CheckboxLabeled(defaultRect, defaultLabel, ref useDefault, paintable: false);
+            if (defaultWidth >= 24f)
+                Widgets.CheckboxLabeled(defaultRect, defaultLabel.Truncate(Mathf.Max(0f, defaultWidth - 26f)),
+                    ref useDefault, paintable: false);
             TooltipHandler.TipRegion(defaultRect, "Anneli.Glamour.DefaultColorTip".Translate());
             if (useDefault != currentDefault)
-            {
                 ApplyEditorColor(useDefault);
-            }
 
             bool typed = false;
             const float numberWidth = 38f;
@@ -694,7 +744,7 @@ namespace Annelitrice
 
         private void CommitPendingColor()
         {
-            if (colorPending && activeSlot != null && !Pawn.Dead && !Pawn.Destroyed)
+            if (colorPending && activeSlot != null && CanEditPawn)
                 ApplyEditorColor(false);
         }
 
@@ -715,7 +765,7 @@ namespace Annelitrice
         {
             float zoomY = rect.yMax - 2f * PreviewButtonHeight - ControlGap;
             float imageSpace = zoomY - ControlGap - rect.y;
-            float height = Mathf.Min(imageSpace, rect.width * 1.45f);
+            float height = Mathf.Min(imageSpace, rect.width * 1.85f);
             Rect equipment = new Rect(rect.x, rect.yMax - PreviewButtonHeight, rect.width, PreviewButtonHeight);
             if (rect.width < 40f || height < 32f)
             {

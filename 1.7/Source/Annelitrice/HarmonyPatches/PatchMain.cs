@@ -14,6 +14,7 @@ namespace Annelitrice.HarmonyPatches
             var instance = new Harmony("Annelitrice_HarmonyPatches");
             instance.PatchAll(Assembly.GetExecutingAssembly());
             GlamourRendering.Install();
+            LaborMotionWeaponOffsets.Install();
         }
     }
 }

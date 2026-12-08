@@ -27,6 +27,8 @@
 	<Anneli.Glamour.GearDisplay.Both>显示幻化和已装备服装</Anneli.Glamour.GearDisplay.Both>
 	<Anneli.Glamour.GearDisplay.Glamour>仅显示幻化</Anneli.Glamour.GearDisplay.Glamour>
 	<Anneli.Glamour.GearDisplay.EquippedTip>清除所选幻化外观，并显示已装备服装。</Anneli.Glamour.GearDisplay.EquippedTip>
+	<Anneli.Glamour.NoApparelToSave>该角色没有可保存为幻化的服装。</Anneli.Glamour.NoApparelToSave>
+	<Anneli.Glamour.ApparelSkipped>将跳过 {0} 件不可用或冲突的服装。</Anneli.Glamour.ApparelSkipped>
 	<Anneli.Glamour.GearDisplayTip>选择要显示的服装外观。</Anneli.Glamour.GearDisplayTip>
 	<Anneli.Glamour.Rotate>旋转</Anneli.Glamour.Rotate>
 	<Anneli.Glamour.ZoomIn>放大</Anneli.Glamour.ZoomIn>
@@ -42,7 +44,7 @@
 	<Anneli.Glamour.Equipped>已装备 · {0}</Anneli.Glamour.Equipped>
 	<Anneli.Glamour.LayerArea>{0} · {1}</Anneli.Glamour.LayerArea>
 	<Anneli.Glamour.Area.Top>上身</Anneli.Glamour.Area.Top>
-	<Anneli.Glamour.Area.Legs>腿部</Anneli.Glamour.Area.Legs>
+	<Anneli.Glamour.Area.Legs>下身</Anneli.Glamour.Area.Legs>
 	<Anneli.Glamour.Area.Feet>脚部</Anneli.Glamour.Area.Feet>
 	<Anneli.Glamour.Area.Eyes>眼部</Anneli.Glamour.Area.Eyes>
 	<Anneli.Glamour.Area.Neck>颈部</Anneli.Glamour.Area.Neck>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <Anneli.StoredPawns.Title>安妮莉特丝人物列表</Anneli.StoredPawns.Title>
-  <Anneli.StoredPawns.CommandDesc>查看当前地图上储存在尸体、蛋、幼虫和蛹中的人物。</Anneli.StoredPawns.CommandDesc>
+  <Anneli.StoredPawns.CommandDesc>查看当前地图上活着的安妮莉特丝，以及储存在尸体、蛋、幼虫或蛹中的人物。</Anneli.StoredPawns.CommandDesc>
   <Anneli.StoredPawns.Search>搜索</Anneli.StoredPawns.Search>
   <Anneli.StoredPawns.SearchTip>按人物姓名或种类搜索。</Anneli.StoredPawns.SearchTip>
   <Anneli.StoredPawns.Stage>阶段</Anneli.StoredPawns.Stage>
@@ -29,10 +29,10 @@
   <Anneli.StoredPawns.Pawn>人物</Anneli.StoredPawns.Pawn>
   <Anneli.StoredPawns.Age>年龄</Anneli.StoredPawns.Age>
   <Anneli.StoredPawns.Traits>特性</Anneli.StoredPawns.Traits>
-  <Anneli.StoredPawns.NoMatches>没有符合筛选条件的储存人物或容器。</Anneli.StoredPawns.NoMatches>
-  <Anneli.StoredPawns.DetailsTip>查看储存人物的种类、特性和全部技能。</Anneli.StoredPawns.DetailsTip>
+  <Anneli.StoredPawns.NoMatches>没有符合筛选条件的人物或容器。</Anneli.StoredPawns.NoMatches>
+  <Anneli.StoredPawns.DetailsTip>查看人物的种类、特性和全部技能。</Anneli.StoredPawns.DetailsTip>
   <Anneli.StoredPawns.Locate>定位</Anneli.StoredPawns.Locate>
-  <Anneli.StoredPawns.LocateTip>在地图上选中这个尸体、蛋、幼虫或蛹。</Anneli.StoredPawns.LocateTip>
+  <Anneli.StoredPawns.LocateTip>在地图上选中此人物或容器。</Anneli.StoredPawns.LocateTip>
   <Anneli.StoredPawns.PawnKind>人物种类：{0}</Anneli.StoredPawns.PawnKind>
   <Anneli.StoredPawns.TraitDetails>特性：{0}</Anneli.StoredPawns.TraitDetails>
   <Anneli.StoredPawns.NoSkills>无技能</Anneli.StoredPawns.NoSkills>

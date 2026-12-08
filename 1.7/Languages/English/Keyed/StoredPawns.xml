@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <Anneli.StoredPawns.Title>Stored Annelitrice List</Anneli.StoredPawns.Title>
-  <Anneli.StoredPawns.CommandDesc>Browse annelitrice pawns stored in corpses, eggs, larvae, and pupae on this map.</Anneli.StoredPawns.CommandDesc>
+  <Anneli.StoredPawns.CommandDesc>Browse living Annelitrice and pawns stored in corpses, eggs, larvae, or pupae on this map.</Anneli.StoredPawns.CommandDesc>
   <Anneli.StoredPawns.Search>Search</Anneli.StoredPawns.Search>
   <Anneli.StoredPawns.SearchTip>Search by pawn name or pawn kind.</Anneli.StoredPawns.SearchTip>
   <Anneli.StoredPawns.Stage>Stage</Anneli.StoredPawns.Stage>
@@ -29,10 +29,10 @@
   <Anneli.StoredPawns.Pawn>Pawn</Anneli.StoredPawns.Pawn>
   <Anneli.StoredPawns.Age>Age</Anneli.StoredPawns.Age>
   <Anneli.StoredPawns.Traits>Traits</Anneli.StoredPawns.Traits>
-  <Anneli.StoredPawns.NoMatches>No stored pawns or containers match these filters.</Anneli.StoredPawns.NoMatches>
-  <Anneli.StoredPawns.DetailsTip>Show the stored pawn's kind, traits, and all skills.</Anneli.StoredPawns.DetailsTip>
+  <Anneli.StoredPawns.NoMatches>No pawns or containers match these filters.</Anneli.StoredPawns.NoMatches>
+  <Anneli.StoredPawns.DetailsTip>Show the pawn's kind, traits, and all skills.</Anneli.StoredPawns.DetailsTip>
   <Anneli.StoredPawns.Locate>Locate</Anneli.StoredPawns.Locate>
-  <Anneli.StoredPawns.LocateTip>Select this corpse, egg, larva, or pupa on the map.</Anneli.StoredPawns.LocateTip>
+  <Anneli.StoredPawns.LocateTip>Select this pawn or container on the map.</Anneli.StoredPawns.LocateTip>
   <Anneli.StoredPawns.PawnKind>Pawn kind: {0}</Anneli.StoredPawns.PawnKind>
   <Anneli.StoredPawns.TraitDetails>Traits: {0}</Anneli.StoredPawns.TraitDetails>
   <Anneli.StoredPawns.NoSkills>No skills</Anneli.StoredPawns.NoSkills>

@@ -27,6 +27,8 @@
 	<Anneli.Glamour.GearDisplay.Both>Glamour and equipped gear</Anneli.Glamour.GearDisplay.Both>
 	<Anneli.Glamour.GearDisplay.Glamour>Glamour only</Anneli.Glamour.GearDisplay.Glamour>
 	<Anneli.Glamour.GearDisplay.EquippedTip>Clear the selected Glamour looks and show equipped gear.</Anneli.Glamour.GearDisplay.EquippedTip>
+	<Anneli.Glamour.NoApparelToSave>No apparel can be saved as Glamour for this pawn.</Anneli.Glamour.NoApparelToSave>
+	<Anneli.Glamour.ApparelSkipped>{0} unavailable or overlapping pieces will be skipped.</Anneli.Glamour.ApparelSkipped>
 	<Anneli.Glamour.GearDisplayTip>Choose which apparel to show.</Anneli.Glamour.GearDisplayTip>
 	<Anneli.Glamour.Rotate>Rotate</Anneli.Glamour.Rotate>
 	<Anneli.Glamour.ZoomIn>Zoom in</Anneli.Glamour.ZoomIn>

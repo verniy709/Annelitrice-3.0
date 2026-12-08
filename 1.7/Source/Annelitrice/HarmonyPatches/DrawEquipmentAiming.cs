@@ -7,6 +7,7 @@ namespace Annelitrice.HarmonyPatches
 
 	[HarmonyPatch(typeof(PawnRenderUtility), "DrawEquipmentAiming")]
 	[HarmonyBefore("com.yayo.yayoAni")]
+	[HarmonyAfter("local.labormotion")]
 	public static class Patch_PawnRenderUtility_DrawEquipmentAiming
 	{
 		public static float northZOffset = 0.23f;
@@ -21,37 +22,30 @@ namespace Annelitrice.HarmonyPatches
 
 		public static Pawn GetPawnAsEquipmentUser(this Thing thing)
 		{
-			if (thing.ParentHolder is Pawn_EquipmentTracker pawn_EquipmentTracker) return pawn_EquipmentTracker.pawn;
-			return null;
+			return (thing?.ParentHolder as Pawn_EquipmentTracker)?.pawn;
 		}
 
 		public static void Prefix(Thing eq, ref Vector3 drawLoc)
 		{
+			drawLoc += OffsetFor(eq);
+		}
+
+		internal static Vector3 OffsetFor(Thing eq)
+		{
 			Pawn pawn = eq.GetPawnAsEquipmentUser();
+			if (pawn == null || pawn.def != AnnelitriceDefOf.Annelitrice || pawn.CurJob?.def.neverShowWeapon != false)
+				return Vector3.zero;
 
-			if (pawn?.def == AnnelitriceDefOf.Annelitrice)
-			{
-				if (pawn.CurJob == null || pawn.CurJob.def.neverShowWeapon)
-					return;
+			if (pawn.Rotation == Rot4.North)
+				return new Vector3(northXOffset, 0f, northZOffset);
+			if (pawn.Rotation == Rot4.East)
+				return new Vector3(eastXOffset, 0f, eastZOffset);
+			if (pawn.Rotation == Rot4.South)
+				return new Vector3(southXOffset, 0f, southZOffset);
+			if (pawn.Rotation == Rot4.West)
+				return new Vector3(westXOffset, 0f, westZOffset);
 
-				if (pawn.Rotation == Rot4.North)
-				{
-					drawLoc += new Vector3(northXOffset, 0f, northZOffset);
-				}
-				else if (pawn.Rotation == Rot4.East)
-				{
-					drawLoc += new Vector3(eastXOffset, 0f, eastZOffset);
-				}
-				else if (pawn.Rotation == Rot4.South)
-				{
-					drawLoc += new Vector3(southXOffset, 0f, southZOffset);
-				}
-				else if (pawn.Rotation == Rot4.West)
-				{
-					drawLoc += new Vector3(westXOffset, 0f, westZOffset);
-				}
-				return;
-			}
+			return Vector3.zero;
 		}
 	}
 }
