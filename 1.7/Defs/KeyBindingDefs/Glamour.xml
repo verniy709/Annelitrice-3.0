@@ -4,6 +4,6 @@
 		<defName>Anneli_Glamour</defName>
 		<label>open annelitrice glamour panel</label>
 		<category>SelectionSpecial</category>
-		<defaultKeyCodeA>Backslash</defaultKeyCodeA>
+		<defaultKeyCodeA>Alpha6</defaultKeyCodeA>
 	</KeyBindingDef>
 </Defs>

@@ -18,8 +18,10 @@ namespace Annelitrice
         private const float GroupGap = 18f;
         private const float PreviewButtonHeight = 25f;
         private const float ControlGap = 4f;
+        private const float ColorControlsInset = 5f;
         private const float PresetDeleteWidth = 26f;
-        private const float TileHeight = 92f;
+        private const float CatalogIconSize = 64f;
+        private const float TileHeight = 110f;
         private const float Scrollbar = 16f;
         private const float MinimumZoom = 0.62f;
         private const float MaximumZoom = 2.06f;
@@ -209,29 +211,32 @@ namespace Annelitrice
             if (Pawn.apparel != null && !lastWorn.SequenceEqual(Pawn.apparel.WornApparel))
                 RebuildSlots();
 
+            float wardrobeWidth = (inRect.width - Gap) * 0.64f;
+            float previewWidth = (wardrobeWidth - Gap) * 0.45f;
             bool inlineToolbar = inRect.width >= 730f;
-            float toolbarWidth = inlineToolbar ? Mathf.Min(480f, inRect.width * 0.56f) : inRect.width;
-            float titleWidth = inlineToolbar ? inRect.width - toolbarWidth - 36f : inRect.width - 28f;
+            float toolbarX = inlineToolbar ? previewWidth + Gap : 0f;
+            float toolbarWidth = inRect.width - toolbarX - (inlineToolbar ? 28f : 0f);
+            float titleWidth = inlineToolbar ? toolbarX - Gap : inRect.width - 28f;
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, titleWidth, 34f),
                 "Anneli.Glamour.Title".Translate(Pawn.LabelShortCap).Truncate(titleWidth));
             Text.Font = GameFont.Small;
-            DrawPresetToolbar(new Rect(inlineToolbar ? inRect.width - toolbarWidth - 28f : 0f,
-                inlineToolbar ? 2f : 35f, toolbarWidth, 27f));
+            float buttonWidth = inlineToolbar
+                ? (wardrobeWidth - toolbarX - 3f * ControlGap) / 4f
+                : Mathf.Clamp((toolbarWidth - 4f * ControlGap) * 0.18f, 1f, 73f);
+            DrawPresetToolbar(new Rect(toolbarX, inlineToolbar ? 2f : 35f, toolbarWidth, 27f), buttonWidth);
 
             float bodyY = inlineToolbar ? 41f : 70f;
             float bodyHeight = Mathf.Max(0f, inRect.height - bodyY);
-            float wardrobeWidth = (inRect.width - Gap) * 0.64f;
             if (bodyHeight > 0f)
             {
-                DrawWardrobe(new Rect(0f, bodyY, wardrobeWidth, bodyHeight));
+                DrawWardrobe(new Rect(0f, bodyY, wardrobeWidth, bodyHeight), previewWidth);
                 DrawLookPicker(new Rect(wardrobeWidth + Gap, bodyY, inRect.width - wardrobeWidth - Gap, bodyHeight));
             }
         }
 
-        private void DrawPresetToolbar(Rect rect)
+        private void DrawPresetToolbar(Rect rect, float width)
         {
-            float width = Mathf.Min(73f, Mathf.Max(1f, (rect.width - 4f * ControlGap) * 0.18f));
             float step = width + ControlGap;
             if (Widgets.ButtonText(new Rect(rect.x, rect.y, width, rect.height), "Anneli.Glamour.Copy".Translate()))
             {
@@ -246,7 +251,8 @@ namespace Annelitrice
             if (Widgets.ButtonText(new Rect(rect.x + 3f * step, rect.y, width, rect.height), "Anneli.Glamour.Import".Translate()))
                 ChoosePreset();
 
-            var status = new Rect(rect.x + 4f * step + ControlGap, rect.y + 2f, rect.width - 4f * step - ControlGap, rect.height);
+            float statusX = rect.x + 3f * step + width + Gap;
+            var status = new Rect(statusX, rect.y + 2f, rect.xMax - statusX, rect.height);
             if (status.width <= 0f)
                 return;
             TaggedString copied = clipboard == null
@@ -401,9 +407,8 @@ namespace Annelitrice
                 glamour.SetHideEquipped(mode == GearDisplay.Glamour);
         }
 
-        private void DrawWardrobe(Rect rect)
+        private void DrawWardrobe(Rect rect, float previewWidth)
         {
-            float previewWidth = (rect.width - Gap) * 0.45f;
             Rect portrait = new Rect(rect.x, rect.y, previewWidth, rect.height);
             Widgets.DrawMenuSection(portrait);
             DrawPortrait(portrait.ContractedBy(Gap));
@@ -467,8 +472,12 @@ namespace Annelitrice
             Widgets.DrawHighlightIfMouseover(rect);
 
             Apparel worn = slot.Worn.FirstOrDefault();
+            const float labelPadding = 4f;
+            const float iconAndLabelPadding = 8f;
+            const float preferredLabelWidth = 66f;
             bool compact = rect.width < 88f;
-            float iconSize = compact ? 17f : 31f;
+            float iconSize = compact ? 17f
+                : Mathf.Clamp(rect.width - preferredLabelWidth - iconAndLabelPadding - labelPadding, 31f, 42f);
             Rect icon = new Rect(rect.x + 4f, compact ? rect.y + 3f : rect.center.y - iconSize / 2f, iconSize, iconSize);
             if (selected != null)
                 Widgets.ThingIcon(icon, selected.Apparel, color: glamour.TintForLook(selected.Plan.defName));
@@ -499,8 +508,8 @@ namespace Annelitrice
             }
             string label = selected?.Apparel.LabelCap.ToString() ?? (worn == null ? "Anneli.Glamour.EmptySlot".Translate().ToString()
                 : glamour.HideEquippedApparel ? "Anneli.Glamour.Hidden".Translate().ToString() : WornApparelName(worn));
-            float labelOffset = compact ? 4f : 39f;
-            float labelWidth = Mathf.Max(0f, rect.width - labelOffset - 4f);
+            float labelOffset = compact ? labelPadding : iconSize + iconAndLabelPadding;
+            float labelWidth = Mathf.Max(0f, rect.width - labelOffset - labelPadding);
             float labelY = Mathf.Max(titleY + lineHeight + 1f, compact ? icon.yMax + 2f : titleY);
             float labelHeight = Mathf.Min(3f * lineHeight + 1f, rect.yMax - labelY - 3f);
             if (labelWidth > 0f && labelHeight >= lineHeight)
@@ -553,21 +562,29 @@ namespace Annelitrice
                 return;
             }
 
-            float searchWidth = activeSlot.Looks.Count == 0 ? 0f : Mathf.Min(210f, inner.width * 0.55f);
-            float searchInset = searchWidth == 0f ? 0f : Mathf.Min(14f, inner.width * 0.06f);
-            float titleWidth = inner.width - searchWidth - searchInset - ControlGap;
+            bool hasLooks = activeSlot.Looks.Count != 0;
+            TaggedString searchLabel = "Anneli.Glamour.Search".Translate();
+            float searchWidth = Mathf.Min(150f, inner.width * 0.42f);
+            float searchLabelWidth = Mathf.Min(Text.CalcSize(searchLabel).x + 2f, inner.width * 0.18f);
+            var searchBox = new Rect(inner.xMax - ColorControlsInset - searchWidth, inner.y, searchWidth, 25f);
+            var searchCaption = new Rect(searchBox.x - ControlGap - searchLabelWidth, inner.y, searchLabelWidth, searchBox.height);
+            float titleWidth = hasLooks ? Mathf.Max(0f, searchCaption.x - inner.x - Gap) : inner.width;
             Widgets.Label(new Rect(inner.x, inner.y + 2f, titleWidth, 26f), activeSlot.Key.FullLabel.Truncate(titleWidth));
             float pickerTop = 130f;
             Look selected = SelectedLook(activeSlot);
             DrawColorControls(new Rect(inner.x, inner.y + 30f, inner.width, 94f),
                 selected?.Apparel ?? activeSlot.Worn.FirstOrDefault()?.def);
-            if (activeSlot.Looks.Count == 0)
+            if (!hasLooks)
             {
                 Widgets.Label(new Rect(inner.x, inner.y + pickerTop, inner.width, 40f), "Anneli.Glamour.NoSlotLooks".Translate());
                 return;
             }
-            string nextSearch = Widgets.TextEntryLabeled(new Rect(inner.xMax - searchInset - searchWidth, inner.y, searchWidth, 25f),
-                "Anneli.Glamour.Search".Translate(), search);
+
+            TextAnchor previousAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.MiddleRight;
+            Widgets.Label(searchCaption, searchLabel.Truncate(searchLabelWidth));
+            Text.Anchor = previousAnchor;
+            string nextSearch = Widgets.TextField(searchBox, search);
             if (nextSearch != search)
             {
                 search = nextSearch;
@@ -581,7 +598,7 @@ namespace Annelitrice
             }
 
             Rect grid = new Rect(inner.x, inner.y + pickerTop, inner.width, Mathf.Max(0f, inner.height - pickerTop));
-            if (grid.height <= 0f)
+            if (grid.height <= 0f || grid.width <= Scrollbar + Gap)
                 return;
             string query = search.Trim();
             List<Look> entries = activeSlot.Looks.Where(look => MatchesSearch(look, query)).ToList();
@@ -635,12 +652,14 @@ namespace Annelitrice
             if (selected)
                 Widgets.DrawHighlightSelected(rect);
             Widgets.DrawHighlightIfMouseover(rect);
-            Widgets.ThingIcon(new Rect(rect.center.x - 23f, rect.y + 5f, 46f, 46f), look.Apparel,
+            float iconSize = Mathf.Min(CatalogIconSize, rect.width - Gap);
+            Widgets.ThingIcon(new Rect(rect.center.x - iconSize / 2f, rect.y + 5f, iconSize, iconSize), look.Apparel,
                 color: selected ? glamour.TintForLook(look.Plan.defName) : null);
 
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.UpperCenter;
-            Widgets.Label(new Rect(rect.x + 4f, rect.y + 52f, rect.width - 8f, 38f), look.Apparel.LabelCap);
+            float labelTop = CatalogIconSize + 6f;
+            Widgets.Label(new Rect(rect.x + 4f, rect.y + labelTop, rect.width - 8f, rect.height - labelTop - 2f), look.Apparel.LabelCap);
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
 
@@ -683,13 +702,16 @@ namespace Annelitrice
         private void DrawColorControls(Rect rect, ThingDef apparel)
         {
             Widgets.DrawMenuSection(rect);
-            Rect controls = rect.ContractedBy(5f);
+            Rect controls = rect.ContractedBy(ColorControlsInset);
             bool currentDefault = glamour.UseDefaultColor && !colorPending;
             Color32 defaultColor = DefaultApparelColor(apparel);
             string rgb = FormattableString.Invariant($"({defaultColor.r},{defaultColor.g},{defaultColor.b})");
             float rgbWidth = Mathf.Min(Text.CalcSize("(255,255,255)").x + 2f, controls.width / 2f);
             Rect rgbRect = new Rect(controls.xMax - rgbWidth, controls.y, rgbWidth, 22f);
+            TextAnchor previousAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.UpperRight;
             Widgets.Label(rgbRect, rgb);
+            Text.Anchor = previousAnchor;
 
             TaggedString defaultLabel = "Anneli.Glamour.DefaultColor".Translate();
             float defaultWidth = Mathf.Min(Text.CalcSize(defaultLabel).x + 28f, rgbRect.x - controls.x - ControlGap);

@@ -19,6 +19,7 @@ namespace Annelitrice
                 defaultLabel = "Anneli.StoredPawns.Title".Translate(),
                 defaultDesc = "Anneli.StoredPawns.CommandDesc".Translate(),
                 icon = TexButton.Search,
+                hotKey = AnnelitriceDefOf.Anneli_StoredPawns,
                 action = () =>
                 {
                     if (!source.Spawned)

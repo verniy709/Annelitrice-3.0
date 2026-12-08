@@ -17,6 +17,7 @@ namespace Annelitrice
         private const float ScrollBarWidth = 16f;
         private const float MinimumTableWidth = 800f;
         private const float FilterRowHeight = 56f;
+        private const int FilterFieldCount = 8;
         private const long RefreshIntervalMilliseconds = 500;
         private const string NoValue = "—";
         private static readonly Regex Digits = new Regex("^[0-9]*$");
@@ -52,8 +53,6 @@ namespace Annelitrice
             internal bool FilterByFaction;
             internal Faction Faction;
             internal string Search = "";
-            internal string MinAge = "";
-            internal string MaxAge = "";
             internal string MinSkill = "";
             internal SkillDef Skill = SkillDefOf.Crafting;
         }
@@ -158,16 +157,10 @@ namespace Annelitrice
             {
                 Text.Anchor = TextAnchor.UpperLeft;
                 Text.WordWrap = false;
-                float toggleWidth = Mathf.Min(146f, inRect.width * .33f);
-                Rect toggle = new Rect(inRect.width - toggleWidth - 18f, 1, toggleWidth, 29);
-                Text.Font = GameFont.Medium;
-                DrawCell(new Rect(0, 0, toggle.x - 8f, 34), Label("Title"));
-                Text.Font = GameFont.Small;
-                if (Widgets.ButtonText(toggle, Label(filters.ShowFilters ? "HideFilters" : "ShowFilters")))
-                    filters.ShowFilters = !filters.ShowFilters;
+                DrawFilterToolbar(inRect.width);
 
-                int columns = inRect.width < 740f ? 2 : 4;
-                float filterContentHeight = 12 / columns * FilterRowHeight;
+                int columns = inRect.width < 540f ? 2 : 4;
+                float filterContentHeight = FilterFieldCount / columns * FilterRowHeight;
                 float filterHeight = filters.ShowFilters ? Mathf.Clamp(inRect.height - 220f, 0, filterContentHeight) : 0;
                 float y = 38f;
                 if (filterHeight > 0)
@@ -212,6 +205,30 @@ namespace Annelitrice
             }
         }
 
+        private void DrawFilterToolbar(float width)
+        {
+            const float gap = 8f;
+            const float buttonHeight = 29f;
+            Text.Font = GameFont.Small;
+            string emptyLabel = Label("ShowEmpty");
+            string resetLabel = Label("ResetFilters");
+            float buttonWidth = Mathf.Min(146f, width * .24f);
+            float emptyWidth = Mathf.Min(Text.CalcSize(emptyLabel).x + 32f, width * .28f);
+            Rect toggle = new Rect(width - buttonWidth - 18f, 1f, buttonWidth, buttonHeight);
+            Rect reset = new Rect(toggle.x - gap - buttonWidth, toggle.y, buttonWidth, buttonHeight);
+            Rect empty = new Rect(reset.x - gap - emptyWidth, toggle.y, emptyWidth, buttonHeight);
+
+            Text.Font = GameFont.Medium;
+            DrawCell(new Rect(0f, 0f, Mathf.Max(0f, empty.x - gap), 34f), Label("Title"));
+            Text.Font = GameFont.Small;
+            Widgets.CheckboxLabeled(empty, emptyLabel.Truncate(Mathf.Max(0f, empty.width - 28f), null), ref filters.ShowEmpty);
+            TooltipHandler.TipRegion(empty, emptyLabel);
+            if (Widgets.ButtonText(reset, resetLabel))
+                ResetFilters();
+            if (Widgets.ButtonText(toggle, Label(filters.ShowFilters ? "HideFilters" : "ShowFilters")))
+                filters.ShowFilters = !filters.ShowFilters;
+        }
+
         private void DrawFilters(Rect viewport, int columns, float contentHeight)
         {
             bool needsScroll = contentHeight > viewport.height;
@@ -219,12 +236,12 @@ namespace Annelitrice
             float fieldWidth = (width - 10f * (columns - 1)) / columns;
             float step = fieldWidth + 10f;
 
-            Rect Slot(int index) => new Rect(index % columns * step, index / columns * FilterRowHeight, fieldWidth, 50f);
             Rect Field(int index, string key)
             {
-                Rect slot = Slot(index);
-                DrawCell(new Rect(slot.x, slot.y, slot.width, 22), Label(key));
-                return new Rect(slot.x, slot.y + 22, slot.width, 28);
+                float x = index % columns * step;
+                float y = index / columns * FilterRowHeight;
+                DrawCell(new Rect(x, y, fieldWidth, 22f), Label(key));
+                return new Rect(x, y + 22f, fieldWidth, 28f);
             }
 
             filterScroll.y = Mathf.Clamp(filterScroll.y, 0, Mathf.Max(0, contentHeight - viewport.height));
@@ -243,11 +260,7 @@ namespace Annelitrice
                     ShowOptions(new[] { ItemStatus.Any, ItemStatus.Allowed, ItemStatus.Disallowed },
                         value => Label(value.ToString()), value => filters.ItemStatus = value);
 
-                Rect empty = Slot(3);
-                Rect emptyToggle = new Rect(empty.x, empty.y + 22, empty.width, 28);
-                string emptyLabel = Label("ShowEmpty");
-                Widgets.CheckboxLabeled(emptyToggle, emptyLabel.Truncate(empty.width - 28, null), ref filters.ShowEmpty);
-                TooltipHandler.TipRegion(emptyToggle, emptyLabel);
+                DrawFactionFilter(Field(3, "Faction"));
 
                 DrawTraitFilter(Field(4, "RequiredTraits"), filters.RequiredTraits, filters.ExcludedTraits);
                 DrawTraitFilter(Field(5, "ExcludedTraits"), filters.ExcludedTraits, filters.RequiredTraits);
@@ -257,12 +270,6 @@ namespace Annelitrice
                     ShowOptions(skillOptions, def => def.LabelCap, def => filters.Skill = def);
 
                 filters.MinSkill = Widgets.TextField(Field(7, "MinSkill"), filters.MinSkill, 3, Digits);
-                filters.MinAge = Widgets.TextField(Field(8, "MinAge"), filters.MinAge, 6, Digits);
-                filters.MaxAge = Widgets.TextField(Field(9, "MaxAge"), filters.MaxAge, 6, Digits);
-                DrawFactionFilter(Field(10, "Faction"));
-                Rect reset = Slot(11);
-                if (Widgets.ButtonText(new Rect(reset.x, reset.y + 22, reset.width, 28), Label("ResetFilters")))
-                    ResetFilters();
             }
             finally
             {
@@ -272,7 +279,7 @@ namespace Annelitrice
 
         private void ResetFilters()
         {
-            filters.Search = filters.MinAge = filters.MaxAge = filters.MinSkill = "";
+            filters.Search = filters.MinSkill = "";
             filters.Stage = Stage.Any;
             filters.ItemStatus = ItemStatus.Any;
             filters.ShowEmpty = true;
@@ -356,8 +363,6 @@ namespace Annelitrice
         private List<Entry> GetMatches()
         {
             string query = filters.Search.Trim();
-            int? minimumAge = int.TryParse(filters.MinAge, out int min) ? min : null;
-            int? maximumAge = int.TryParse(filters.MaxAge, out int max) ? max : null;
             int? minimumSkill = int.TryParse(filters.MinSkill, out int level) ? level : null;
 
             IEnumerable<Entry> matches = entries.Where(entry => entry.Thing.Spawned && entry.Thing.Map == map
@@ -369,8 +374,6 @@ namespace Annelitrice
                     && entry.Forbiddable.Forbidden == (filters.ItemStatus == ItemStatus.Disallowed))
                 && (query.Length == 0 || entry.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0
                     || entry.Kind.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)
-                && (!minimumAge.HasValue || entry.Age >= minimumAge.Value)
-                && (!maximumAge.HasValue || entry.Age <= maximumAge.Value)
                 && (!minimumSkill.HasValue || entry.Skill(filters.Skill)?.Level >= minimumSkill.Value)
                 && filters.RequiredTraits.All(trait => entry.HasTrait(trait))
                 && !filters.ExcludedTraits.Any(trait => entry.HasTrait(trait)));

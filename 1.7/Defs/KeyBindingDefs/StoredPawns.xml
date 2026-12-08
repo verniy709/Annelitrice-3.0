@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+	<KeyBindingDef>
+		<defName>Anneli_StoredPawns</defName>
+		<label>open stored annelitrice list</label>
+		<category>SelectionSpecial</category>
+		<defaultKeyCodeA>Alpha7</defaultKeyCodeA>
+	</KeyBindingDef>
+</Defs>

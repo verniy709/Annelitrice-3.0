@@ -19,8 +19,6 @@
   <Anneli.StoredPawns.ClearTraits>清空特性选择</Anneli.StoredPawns.ClearTraits>
   <Anneli.StoredPawns.Skill>筛选的技能</Anneli.StoredPawns.Skill>
   <Anneli.StoredPawns.MinSkill>最低技能等级</Anneli.StoredPawns.MinSkill>
-  <Anneli.StoredPawns.MinAge>最低生理年龄</Anneli.StoredPawns.MinAge>
-  <Anneli.StoredPawns.MaxAge>最高生理年龄</Anneli.StoredPawns.MaxAge>
   <Anneli.StoredPawns.ResetFilters>重置筛选</Anneli.StoredPawns.ResetFilters>
   <Anneli.StoredPawns.AllowFiltered>允许当前页面所有匹配项（{0}）</Anneli.StoredPawns.AllowFiltered>
   <Anneli.StoredPawns.DisallowFiltered>禁用当前页面所有匹配项（{0}）</Anneli.StoredPawns.DisallowFiltered>

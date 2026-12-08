@@ -19,8 +19,6 @@
   <Anneli.StoredPawns.ClearTraits>Clear trait selection</Anneli.StoredPawns.ClearTraits>
   <Anneli.StoredPawns.Skill>Skill to filter</Anneli.StoredPawns.Skill>
   <Anneli.StoredPawns.MinSkill>Minimum skill level</Anneli.StoredPawns.MinSkill>
-  <Anneli.StoredPawns.MinAge>Minimum biological age</Anneli.StoredPawns.MinAge>
-  <Anneli.StoredPawns.MaxAge>Maximum biological age</Anneli.StoredPawns.MaxAge>
   <Anneli.StoredPawns.ResetFilters>Reset filters</Anneli.StoredPawns.ResetFilters>
   <Anneli.StoredPawns.AllowFiltered>Allow all filtered ({0})</Anneli.StoredPawns.AllowFiltered>
   <Anneli.StoredPawns.DisallowFiltered>Disallow all filtered ({0})</Anneli.StoredPawns.DisallowFiltered>

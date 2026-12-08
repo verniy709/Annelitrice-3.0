@@ -17,6 +17,7 @@ namespace Annelitrice
         public static BodyPartGroupDef Neck;
         public static BodyPartGroupDef Waist;
         public static KeyBindingDef Anneli_Glamour;
+        public static KeyBindingDef Anneli_StoredPawns;
 
         public static HediffDef Anneli_Regeneration;
         public static FactionDef Anneli_Faction_Wild;
