@@ -4,6 +4,6 @@
 		<defName>Anneli_StoredPawns</defName>
 		<label>open stored annelitrice list</label>
 		<category>SelectionSpecial</category>
-		<defaultKeyCodeA>Alpha7</defaultKeyCodeA>
+		<defaultKeyCodeA>Alpha6</defaultKeyCodeA>
 	</KeyBindingDef>
 </Defs>
