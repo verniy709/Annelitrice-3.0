@@ -239,10 +239,7 @@ namespace Annelitrice
         {
             float step = width + ControlGap;
             if (Widgets.ButtonText(new Rect(rect.x, rect.y, width, rect.height), "Anneli.Glamour.Copy".Translate()))
-            {
-                CommitPendingColor();
-                clipboard = glamour.CapturePreset();
-            }
+                CopyOutfit();
             if (Widgets.ButtonText(new Rect(rect.x + step, rect.y, width, rect.height), "Anneli.Glamour.Paste".Translate(),
                     active: clipboard != null))
                 ApplyPreset(clipboard);
@@ -262,12 +259,27 @@ namespace Annelitrice
             TooltipHandler.TipRegion(status, copied);
         }
 
+        private void CopyOutfit()
+        {
+            clipboard = CaptureOutfit(includeWornApparel: !glamour.HideEquippedApparel) ?? clipboard;
+        }
+
         private void ExportOutfit()
         {
+            GlamourPreset preset = CaptureOutfit(includeWornApparel: true);
+            if (preset != null)
+                Find.WindowStack.Add(new GlamourExportDialog(preset));
+        }
+
+        private GlamourPreset CaptureOutfit(bool includeWornApparel)
+        {
             if (!CanEditPawn)
-                return;
+                return null;
 
             CommitPendingColor();
+            if (!includeWornApparel)
+                return glamour.CapturePreset();
+
             GlamourPreset preset = glamour.CaptureAllApparel(out int skipped);
             if (preset.Looks.Count == 0 && skipped == 0)
                 preset = glamour.CapturePreset();
@@ -275,13 +287,13 @@ namespace Annelitrice
             {
                 Messages.Message("Anneli.Glamour.NoApparelToSave".Translate(), MessageTypeDefOf.RejectInput,
                     historical: false);
-                return;
+                return null;
             }
 
             if (skipped > 0)
                 Messages.Message("Anneli.Glamour.ApparelSkipped".Translate(skipped), MessageTypeDefOf.NeutralEvent,
                     historical: false);
-            Find.WindowStack.Add(new GlamourExportDialog(preset));
+            return preset;
         }
 
         private void ChoosePreset()
