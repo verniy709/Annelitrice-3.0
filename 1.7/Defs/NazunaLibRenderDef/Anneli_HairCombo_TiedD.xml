@@ -22,6 +22,9 @@
 				<meshType>Hair</meshType>
 				<meshSize>(2.211,2.277)</meshSize><!-- mesh size 1.5*2(canvas size)*0.737, 0.759(head) -->
 				<shaderType>CutoutComplex</shaderType>
+				<!-- can be clipped -->
+				<clippingTag>Anneli_MiddleHair</clippingTag>
+				<clipBorderWidth>0</clipBorderWidth>
 			</li>
 			<li>
 				<prefix>
@@ -101,6 +104,9 @@
 				<useStaticYOffset>true</useStaticYOffset>
 				<meshType>Hair</meshType>
 				<shaderType>CutoutComplex</shaderType>
+				<!-- can be clipped -->
+				<clippingTag>Anneli_FrontHair</clippingTag>
+				<clipBorderWidth>0</clipBorderWidth>
 			</li>
 			<li>
 				<prefix>
@@ -119,6 +125,9 @@
 				<meshType>Hair</meshType>
 				<meshSize>(2.211,2.277)</meshSize><!-- mesh size 1.5*2(canvas size)*0.737, 0.759(head) -->
 				<shaderType>CutoutComplex</shaderType>
+				<!-- can be clipped -->
+				<clippingTag>Anneli_BackHair</clippingTag>
+				<clipBorderWidth>0</clipBorderWidth>
 			</li>
 		</levels>
 	</NareisLib.MultiTexDef>
